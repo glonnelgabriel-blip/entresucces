@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Mes activités | ENTRESUCCES</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --primaire: #10264a;
+    --secondaire: #d4af37;
+    --fond: #f4f6fa;
+    --blanc: #ffffff;
+    --texte: #26334b;
+    --gris: #7b8495;
+    --vert: #16834a;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--fond);
+    color: var(--texte);
+}
+
+/* HEADER */
+
+header {
+    background: linear-gradient(135deg, #10264a, #1b3766);
+    color: white;
+    padding: 25px 15px;
+    text-align: center;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: bold;
+    color: var(--secondaire);
+    letter-spacing: 1px;
+}
+
+header p {
+    margin: 8px 0 0;
+    font-size: 14px;
+}
+
+/* NAVIGATION */
+
+nav {
+    background: white;
+    padding: 13px 10px;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    box-shadow: 0 3px 10px #0000000c;
+}
+
+nav a {
+    text-decoration: none;
+    color: var(--primaire);
+    font-size: 13px;
+    font-weight: bold;
+    padding: 9px 12px;
+    border-radius: 7px;
+}
+
+nav a:hover,
+nav a.active {
+    background: var(--primaire);
+    color: white;
+}
+
+/* CONTENU */
+
+.container {
+    max-width: 950px;
+    margin: 30px auto;
+    padding: 0 15px;
+}
+
+.banniere {
+    background: linear-gradient(135deg, #10264a, #1d3d70);
+    color: white;
+    padding: 28px;
+    border-radius: 15px;
+    margin-bottom: 22px;
+    box-shadow: 0 5px 18px #10264a20;
+}
+
+.banniere h2 {
+    color: var(--secondaire);
+    margin-top: 0;
+    font-size: 24px;
+}
+
+.banniere p {
+    line-height: 1.7;
+    margin-bottom: 0;
+}
+
+/* STATISTIQUES */
+
+.statistiques {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.stat {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 3px 12px #00000008;
+    border-bottom: 3px solid var(--secondaire);
+}
+
+.stat span {
+    display: block;
+    font-size: 28px;
+    font-weight: bold;
+    color: var(--primaire);
+    margin-bottom: 6px;
+}
+
+.stat small {
+    color: var(--gris);
+    font-size: 13px;
+}
+
+/* BOUTONS */
+
+.actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+button {
+    border: none;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    opacity: 0.85;
+    transform: translateY(-1px);
+}
+
+.btn-principal {
+    background: var(--primaire);
+    color: white;
+}
+
+.btn-or {
+    background: var(--secondaire);
+    color: #17233d;
+}
+
+/* TITRE LISTE */
+
+.titre-liste {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.titre-liste h3 {
+    color: var(--primaire);
+    margin: 0;
+}
+
+/* NOTIFICATIONS */
+
+#listeActivites {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.activite {
+    background: white;
+    border-radius: 12px;
+    padding: 18px;
+    display: flex;
+    gap: 15px;
+    align-items: flex-start;
+    box-shadow: 0 3px 12px #00000008;
+    border-left: 4px solid #dce1ea;
+    transition: 0.2s;
+}
+
+.activite:hover {
+    transform: translateY(-2px);
+}
+
+.activite.non-lue {
+    background: #fffaf0;
+    border-left-color: var(--secondaire);
+}
+
+.icone {
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+    background: #f0f3f8;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+}
+
+.activite.non-lue .icone {
+    background: #fff0c9;
+}
+
+.contenu {
+    flex: 1;
+    min-width: 0;
+}
+
+.contenu p {
+    margin: 0 0 10px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.date {
+    color: var(--gris);
+    font-size: 12px;
+}
+
+.etat {
+    font-size: 12px;
+    color: #b17b17;
+    font-weight: bold;
+    margin-top: 8px;
+}
+
+.etat.lue {
+    color: var(--vert);
+}
+
+.btn-lire {
+    background: var(--primaire);
+    color: white;
+    padding: 8px 12px;
+    font-size: 12px;
+    margin-top: 12px;
+}
+
+/* ETATS */
+
+.vide,
+.chargement,
+.erreur {
+    background: white;
+    padding: 35px 20px;
+    text-align: center;
+    border-radius: 12px;
+    line-height: 1.7;
+}
+
+.vide h3 {
+    color: var(--primaire);
+}
+
+.erreur {
+    color: #b42318;
+}
+
+/* FOOTER */
+
+footer {
+    margin-top: 45px;
+    background: var(--primaire);
+    color: white;
+    text-align: center;
+    padding: 25px 15px;
+    font-size: 13px;
+}
+
+footer strong {
+    color: var(--secondaire);
+}
+
+@media(max-width: 600px) {
+
+    .container {
+        margin-top: 18px;
+    }
+
+    .banniere {
+        padding: 22px;
+    }
+
+    .banniere h2 {
+        font-size: 21px;
+    }
+
+    .statistiques {
+        gap: 10px;
+    }
+
+    .stat {
+        padding: 15px;
+    }
+
+    .stat span {
+        font-size: 24px;
+    }
+
+    .activite {
+        padding: 14px;
+        gap: 10px;
+    }
+
+    .icone {
+        width: 38px;
+        height: 38px;
+        font-size: 20px;
+    }
+
+    nav {
+        gap: 3px;
+    }
+
+    nav a {
+        font-size: 12px;
+        padding: 8px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">ENTRESUCCES</div>
+    <p>Grandir ensemble avant d'entreprendre.</p>
+</header>
+
+<nav>
+    <a href="index.html">Accueil</a>
+    <a href="espace-membre.html">Mon espace</a>
+    <a href="bibliotheque.html">Bibliothèque</a>
+    <a href="messagerie.html">Messagerie</a>
+    <a href="communaute.html">Communauté</a>
+    <a href="activites.html" class="active">Activités</a>
+</nav>
+
+<main class="container">
+
+    <section class="banniere">
+        <h2>🔔 Mes activités</h2>
+
+        <p>
+            Bienvenue dans ton espace de notifications !
+            Retrouve ici les interactions des membres avec toi :
+            mentions J'aime, commentaires et autres notifications
+            de la communauté ENTRESUCCES.
+        </p>
+    </section>
+
+    <section class="statistiques">
+
+        <div class="stat">
+            <span id="totalActivites">0</span>
+            <small>Activités reçues</small>
+        </div>
+
+        <div class="stat">
+            <span id="totalNonLues">0</span>
+            <small>Activités non lues</small>
+        </div>
+
+    </section>
+
+    <section class="actions">
+
+        <button class="btn-principal" onclick="chargerActivites()">
+            🔄 Actualiser
+        </button>
+
+        <button class="btn-or" onclick="toutMarquerCommeLu()">
+            ✓ Tout marquer comme lu
+        </button>
+
+    </section>
+
+    <div class="titre-liste">
+        <h3>📋 Historique des activités</h3>
+    </div>
+
+    <div id="listeActivites">
+        <div class="chargement">
+            Chargement de tes activités...
+        </div>
+    </div>
+
+</main>
+
+<footer>
+    <strong>ENTRESUCCES</strong><br>
+    Grandir ensemble avant d'entreprendre.<br><br>
+    © 2026 — Tous droits réservés.
+</footer>
+
+<script>
+
+// ====================================
+// CONFIGURATION SUPABASE
+// ====================================
+
+const SUPABASE_URL =
+"https://eqorqrlulfomtbysprqm.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_pKZjoNv7KRpchSoQ-hy9hQ_aAeMOOT0";
+
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let utilisateur = null;
+let chargementEnCours = false;
+
+
+// ====================================
+// SECURISER LE TEXTE
+// ====================================
+
+function echapper(texte) {
+
+    return String(texte ?? "").replace(/[&<>"']/g, function(c) {
+
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[c];
+
+    });
+
+}
+
+
+// ====================================
+// ICONE DES NOTIFICATIONS
+// ====================================
+
+function iconeActivite(type) {
+
+    switch(type) {
+
+        case "like":
+            return "❤️";
+
+        case "comment":
+            return "💬";
+
+        case "private_message":
+            return "✉️";
+
+        default:
+            return "🔔";
+
+    }
+
+}
+
+
+// ====================================
+// DATE
+// ====================================
+
+function dateLisible(date) {
+
+    if (!date) return "Date inconnue";
+
+    const valeur = new Date(date);
+
+    if (isNaN(valeur.getTime())) {
+        return "Date inconnue";
+    }
+
+    return valeur.toLocaleString("fr-FR", {
+
+        day: "2-digit",
+        month: "long",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+
+    });
+
+}
+
+
+// ====================================
+// COMPTEURS
+// ====================================
+
+function actualiserCompteurs(data) {
+
+    const total = data.length;
+
+    const nonLues = data.filter(function(item) {
+        return !item.is_read;
+    }).length;
+
+    document.getElementById("totalActivites").textContent = total;
+
+    document.getElementById("totalNonLues").textContent = nonLues;
+
+}
+
+
+// ====================================
+// CHARGER LES ACTIVITES
+// ====================================
+
+async function chargerActivites() {
+
+    if (!utilisateur || chargementEnCours) return;
+
+    chargementEnCours = true;
+
+    const liste = document.getElementById("listeActivites");
+
+    liste.innerHTML = `
+        <div class="chargement">
+            Chargement de tes activités...
+        </div>
+    `;
+
+    const { data, error } = await client
+
+        .from("community_notifications")
+
+        .select("*")
+
+        .eq("user_id", utilisateur.id)
+
+        .order("created_at", { ascending: false });
+
+    chargementEnCours = false;
+
+    if (error) {
+
+        console.error("Erreur activités :", error);
+
+        liste.innerHTML = `
+            <div class="erreur">
+                ❌ Impossible de charger les activités.<br>
+                Vérifie ta connexion ou les autorisations Supabase.
+            </div>
+        `;
+
+        return;
+
+    }
+
+    actualiserCompteurs(data || []);
+
+    if (!data || data.length === 0) {
+
+        liste.innerHTML = `
+            <div class="vide">
+                <h3>🌱 Aucune activité pour le moment</h3>
+
+                <p>
+                    Tes prochaines notifications apparaîtront ici
+                    lorsque les membres interagiront avec toi.
+                </p>
+            </div>
+        `;
+
+        return;
+
+    }
+
+    liste.innerHTML = data.map(function(item) {
+
+        const classe = item.is_read ? "" : "non-lue";
+
+        const etat = item.is_read
+            ? `<div class="etat lue">✓ Déjà lue</div>`
+            : `<div class="etat">● Nouvelle activité</div>`;
+
+        const bouton = !item.is_read
+            ? `
+                <button
+                    class="btn-lire"
+                    data-id="${echapper(item.id)}"
+                    onclick="marquerCommeLu(this.dataset.id)">
+                    ✓ Marquer comme lu
+                </button>
+            `
+            : "";
+
+        return `
+
+            <article class="activite ${classe}">
+
+                <div class="icone">
+                    ${iconeActivite(item.notification_type)}
+                </div>
+
+                <div class="contenu">
+
+                    <p>${echapper(item.message)}</p>
+
+                    <div class="date">
+                        ${dateLisible(item.created_at)}
+                    </div>
+
+                    ${etat}
+
+                    ${bouton}
+
+                </div>
+
+            </article>
+
+        `;
+
+    }).join("");
+
+}
+
+
+// ====================================
+// MARQUER UNE ACTIVITE COMME LUE
+// ====================================
+
+async function marquerCommeLu(id) {
+
+    if (!utilisateur) return;
+
+    const { error } = await client
+
+        .from("community_notifications")
+
+        .update({
+            is_read: true
+        })
+
+        .eq("id", id)
+
+        .eq("user_id", utilisateur.id);
+
+    if (error) {
+
+        console.error(error);
+
+        alert("Impossible de modifier cette notification.");
+
+        return;
+
+    }
+
+    await chargerActivites();
+
+}
+
+
+// ====================================
+// TOUT MARQUER COMME LU
+// ====================================
+
+async function toutMarquerCommeLu() {
+
+    if (!utilisateur) return;
+
+    const confirmation = confirm(
+        "Veux-tu vraiment marquer toutes tes activités comme lues ?"
+    );
+
+    if (!confirmation) return;
+
+    const { error } = await client
+
+        .from("community_notifications")
+
+        .update({
+            is_read: true
+        })
+
+        .eq("user_id", utilisateur.id)
+
+        .eq("is_read", false);
+
+    if (error) {
+
+        console.error(error);
+
+        alert("Une erreur est survenue.");
+
+        return;
+
+    }
+
+    alert("Toutes tes activités sont maintenant marquées comme lues !");
+
+    await chargerActivites();
+
+}
+
+
+// ====================================
+// INITIALISATION
+// ====================================
+
+async function initialiser() {
+
+    const { data, error } = await client.auth.getUser();
+
+    if (error || !data.user) {
+
+        window.location.href = "connexion.html";
+
+        return;
+
+    }
+
+    utilisateur = data.user;
+
+    await chargerActivites();
+
+    // Actualisation automatique toutes les 15 secondes.
+
+    setInterval(function() {
+
+        if (!document.hidden) {
+            chargerActivites();
+        }
+
+    }, 15000);
+
+}
+
+
+// ====================================
+// DEMARRAGE
+// ====================================
+
+initialiser();
+
+</script>
+
+</body>
+</html>

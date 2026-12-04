@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ENTRESUCCES — Espace membre</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f5f9;
+    color: #17233d;
+}
+
+header {
+    background: #101d3a;
+    color: white;
+    padding: 22px 15px;
+    text-align: center;
+}
+
+header h1 {
+    color: #e8b849;
+    margin: 0 0 7px;
+}
+
+nav {
+    background: #17294d;
+    padding: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.container {
+    max-width: 950px;
+    margin: auto;
+    padding: 18px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    margin: 17px 0;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #0000000d;
+}
+
+h2 {
+    color: #14264b;
+    margin-top: 0;
+}
+
+h3 {
+    color: #17294d;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    margin: 7px 0 13px;
+    border: 1px solid #ccd2dc;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+button, .btn {
+    display: inline-block;
+    background: #14264b;
+    color: white;
+    border: none;
+    padding: 11px 16px;
+    border-radius: 7px;
+    cursor: pointer;
+    text-decoration: none;
+    margin: 4px 3px;
+    font-size: 14px;
+}
+
+.gold {
+    background: #d9a52e;
+    color: #17233d;
+}
+
+.red {
+    background: #bd3434;
+}
+
+.green {
+    background: #18864a;
+}
+
+.link-card {
+    display: inline-block;
+    background: #f0f3f9;
+    color: #17294d;
+    text-decoration: none;
+    padding: 13px;
+    border-radius: 8px;
+    margin: 5px;
+    font-weight: bold;
+}
+
+.notification {
+    border-left: 4px solid #d9a52e;
+    background: #f8f9fc;
+    padding: 13px;
+    margin: 10px 0;
+    border-radius: 7px;
+}
+
+.notification.unread {
+    background: #fff8e8;
+}
+
+.notification small {
+    display: block;
+    color: #777;
+    margin-top: 7px;
+}
+
+.status {
+    color: #18864a;
+    font-weight: bold;
+}
+
+.muted {
+    color: #777;
+}
+
+.hidden {
+    display: none;
+}
+
+/* PHOTO DE PROFIL */
+
+.avatar-zone {
+    text-align: center;
+    margin: 15px 0 25px;
+}
+
+.avatar {
+    width: 125px;
+    height: 125px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid #d9a52e;
+    background: #edf0f5;
+    display: block;
+    margin: 0 auto 12px;
+}
+
+.avatar-placeholder {
+    width: 125px;
+    height: 125px;
+    border-radius: 50%;
+    border: 4px solid #d9a52e;
+    background: #edf0f5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    margin: 0 auto 12px;
+}
+
+#apercuPhoto {
+    display: none;
+}
+
+footer {
+    background: #101d3a;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 30px;
+}
+
+@media(max-width:600px) {
+    .container {
+        padding: 12px;
+    }
+
+    .card {
+        padding: 16px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>ENTRESUCCES</h1>
+    <p>Espace personnel des membres</p>
+    <p><small>Grandir ensemble avant d'entreprendre.</small></p>
+</header>
+
+<nav>
+    <a href="index.html">Accueil</a>
+    <a href="communaute.html">Communauté</a>
+    <a href="messagerie.html">Messagerie</a>
+    <a href="bibliotheque.html">Bibliothèque</a>
+    <a href="formations.html">Formations</a>
+    <a href="articles.html">Articles</a>
+    <a href="evenements.html">Événements</a>
+</nav>
+
+<div class="container">
+
+    <!-- ACCUEIL MEMBRE -->
+
+    <div class="card">
+        <h2>Bonjour <span id="nomMembre">...</span> !</h2>
+
+        <p>Bienvenue dans ton espace personnel ENTRESUCCES.</p>
+
+        <p>Continue à apprendre, à progresser et à construire ton avenir.</p>
+
+        <p id="statutConnexion" class="status">Chargement...</p>
+
+        <button class="red" onclick="deconnexion()">
+            Se déconnecter
+        </button>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+
+    <div class="card">
+        <h2>
+            🔔 Mes notifications
+            <span id="nombreNotifications">0</span>
+        </h2>
+
+        <p class="muted">
+            Retrouve ici les notifications de la communauté et tes messages reçus.
+        </p>
+
+        <a href="messagerie.html" class="btn">
+            💬 Ouvrir ma messagerie
+        </a>
+
+        <button class="gold" onclick="chargerNotifications()">
+            🔄 Actualiser les notifications
+        </button>
+
+        <div id="listeNotifications">
+            Chargement des notifications...
+        </div>
+    </div>
+
+    <!-- ESPACES -->
+
+    <div class="card">
+        <h2>🚀 Mes espaces</h2>
+
+        <a class="link-card" href="communaute.html">👥 Communauté</a>
+        <a class="link-card" href="messagerie.html">💬 Messagerie</a>
+        <a class="link-card" href="bibliotheque.html">📚 Bibliothèque</a>
+        <a class="link-card" href="formations.html">🎓 Formations</a>
+        <a class="link-card" href="articles.html">📝 Articles</a>
+        <a class="link-card" href="evenements.html">📅 Événements</a>
+        <a class="link-card" href="entrepreneuriat.html">💼 Entrepreneuriat</a>
+        <a class="link-card" href="developpement.html">🌱 Développement personnel</a>
+
+        <div id="lienAdministration" class="hidden">
+            <hr>
+            <h3>⚙️ Administration</h3>
+            <a href="admin.html" class="btn gold">
+                Ouvrir le tableau de bord administrateur
+            </a>
+        </div>
+    </div>
+
+    <!-- PROFIL -->
+
+    <div class="card">
+        <h2>👤 Mon profil</h2>
+
+        <div class="avatar-zone">
+
+            <img
+                id="photoProfil"
+                class="avatar hidden"
+                src=""
+                alt="Photo de profil"
+            >
+
+            <div id="avatarDefaut" class="avatar-placeholder">
+                👤
+            </div>
+
+            <p><strong>Ma photo de profil</strong></p>
+
+            <input
+                type="file"
+                id="fichierPhoto"
+                accept="image/jpeg,image/png,image/webp"
+                onchange="previsualiserPhoto(event)"
+            >
+
+            <img
+                id="apercuPhoto"
+                class="avatar"
+                alt="Aperçu de la photo"
+            >
+
+            <button
+                class="gold"
+                id="boutonPhoto"
+                onclick="enregistrerPhoto()"
+            >
+                📷 Enregistrer ma photo
+            </button>
+
+            <p id="messagePhoto"></p>
+
+            <small class="muted">
+                Formats acceptés : JPG, PNG et WEBP. Maximum : 5 Mo.
+            </small>
+
+        </div>
+
+        <hr>
+
+        <label>Nom complet</label>
+        <input type="text" id="nomComplet">
+
+        <label>Pays</label>
+        <input type="text" id="pays">
+
+        <label>Ville</label>
+        <input type="text" id="ville">
+
+        <label>Numéro WhatsApp</label>
+        <input type="text" id="whatsapp">
+
+        <label>Langue préférée</label>
+
+        <select id="langue">
+            <option value="fr">Français</option>
+            <option value="en">English</option>
+            <option value="de">Deutsch</option>
+            <option value="pt">Português</option>
+            <option value="sw">Kiswahili</option>
+            <option value="tsh">Tshiluba</option>
+            <option value="kik">Kikongo</option>
+            <option value="lin">Lingala</option>
+        </select>
+
+        <button class="gold" onclick="modifierProfil()">
+            Enregistrer les modifications
+        </button>
+
+        <p id="messageProfil"></p>
+    </div>
+
+    <!-- FORMATIONS -->
+
+    <div class="card">
+        <h2>🎓 Mes formations</h2>
+
+        <p>Retrouve les formations auxquelles tu es inscrit.</p>
+
+        <div id="mesFormations">
+            Chargement...
+        </div>
+
+        <a href="formations.html" class="btn">
+            Découvrir les formations
+        </a>
+    </div>
+
+</div>
+
+<footer>
+    <h3>ENTRESUCCES</h3>
+
+    <p>Grandir ensemble avant d'entreprendre.</p>
+
+    <p>Contact : entresucces@gmail.com</p>
+
+    <p>WhatsApp : +243 975 700 080</p>
+
+    <small>© 2026 ENTRESUCCES — Tous droits réservés.</small>
+</footer>
+
+<script>
+
+const SUPABASE_URL =
+"https://eqorqrlulfomtbysprqm.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_pKZjoNv7KRpchSoQ-hy9hQ_aAeMOOT0";
+
+const client = supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let utilisateur = null;
+let profilActuel = null;
+let canalNotifications = null;
+
+
+// ==================================
+// INITIALISATION
+// ==================================
+
+async function initialiserDashboard() {
+
+    const { data, error } = await client.auth.getUser();
+
+    if (error || !data.user) {
+        window.location.href = "connexion.html";
+        return;
+    }
+
+    utilisateur = data.user;
+
+    await chargerProfil();
+    await chargerMesFormations();
+    await chargerNotifications();
+
+    activerNotificationsTempsReel();
+
+    document.getElementById("statutConnexion").textContent =
+        "Compte connecté avec succès.";
+
+    // Actualisation de secours
+    setInterval(chargerNotifications, 10000);
+}
+
+
+// ==================================
+// CHARGER LE PROFIL
+// ==================================
+
+async function chargerProfil() {
+
+    const { data, error } = await client
+        .from("profiles")
+        .select("*")
+        .eq("id", utilisateur.id)
+        .single();
+
+    if (error) {
+        console.error(error);
+        return;
+    }
+
+    profilActuel = data;
+
+    document.getElementById("nomMembre").textContent =
+        data.full_name || "Membre";
+
+    document.getElementById("nomComplet").value =
+        data.full_name || "";
+
+    document.getElementById("pays").value =
+        data.country || "";
+
+    document.getElementById("ville").value =
+        data.city || "";
+
+    document.getElementById("whatsapp").value =
+        data.whatsapp || "";
+
+    document.getElementById("langue").value =
+        data.preferred_language || "fr";
+
+    afficherPhoto(data.avatar_url);
+
+    if (data.role === "admin" || data.role === "super_admin") {
+        document.getElementById("lienAdministration")
+            .classList.remove("hidden");
+    }
+}
+
+
+// ==================================
+// AFFICHER LA PHOTO
+// ==================================
+
+function afficherPhoto(url) {
+
+    const photo = document.getElementById("photoProfil");
+    const defaut = document.getElementById("avatarDefaut");
+
+    if (url) {
+
+        photo.src = url;
+
+        photo.classList.remove("hidden");
+        defaut.classList.add("hidden");
+
+    } else {
+
+        photo.classList.add("hidden");
+        defaut.classList.remove("hidden");
+
+    }
+}
+
+
+// ==================================
+// PREVISUALISER LA PHOTO
+// ==================================
+
+function previsualiserPhoto(event) {
+
+    const fichier = event.target.files[0];
+
+    const message = document.getElementById("messagePhoto");
+
+    const apercu = document.getElementById("apercuPhoto");
+
+    if (!fichier) return;
+
+    const formatsAcceptes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    if (!formatsAcceptes.includes(fichier.type)) {
+
+        message.textContent = "Format non accepté. Choisis JPG, PNG ou WEBP.";
+
+        event.target.value = "";
+
+        return;
+    }
+
+    if (fichier.size > 5 * 1024 * 1024) {
+
+        message.textContent = "La photo dépasse la limite de 5 Mo.";
+
+        event.target.value = "";
+
+        return;
+    }
+
+    const lecteur = new FileReader();
+
+    lecteur.onload = function(e) {
+
+        apercu.src = e.target.result;
+
+        apercu.style.display = "block";
+
+        message.textContent = "Aperçu prêt. Tu peux enregistrer ta photo.";
+
+    };
+
+    lecteur.readAsDataURL(fichier);
+}
+
+
+// ==================================
+// ENREGISTRER LA PHOTO
+// ==================================
+
+async function enregistrerPhoto() {
+
+    const fichier = document.getElementById("fichierPhoto").files[0];
+
+    const message = document.getElementById("messagePhoto");
+
+    const bouton = document.getElementById("boutonPhoto");
+
+    if (!fichier) {
+
+        message.textContent = "Choisis d'abord une photo.";
+
+        return;
+    }
+
+    if (fichier.size > 5 * 1024 * 1024) {
+
+        message.textContent = "La photo dépasse la limite de 5 Mo.";
+
+        return;
+    }
+
+    bouton.disabled = true;
+
+    bouton.textContent = "Envoi en cours...";
+
+    message.textContent = "Enregistrement de ta photo...";
+
+    try {
+
+        const extension = fichier.type === "image/png"
+            ? "png"
+            : fichier.type === "image/webp"
+                ? "webp"
+                : "jpg";
+
+        const chemin =
+            utilisateur.id + "/avatar." + extension;
+
+        const { error: uploadError } = await client.storage
+            .from("entresucces-avatars")
+            .upload(chemin, fichier, {
+                cacheControl: "0",
+                upsert: true,
+                contentType: fichier.type
+            });
+
+        if (uploadError) {
+            throw uploadError;
+        }
+
+        const { data: urlData } = client.storage
+            .from("entresucces-avatars")
+            .getPublicUrl(chemin);
+
+        const adressePhoto =
+            urlData.publicUrl + "?t=" + Date.now();
+
+        const { error: updateError } = await client
+            .from("profiles")
+            .update({
+                avatar_url: adressePhoto
+            })
+            .eq("id", utilisateur.id);
+
+        if (updateError) {
+            throw updateError;
+        }
+
+        profilActuel.avatar_url = adressePhoto;
+
+        afficherPhoto(adressePhoto);
+
+        document.getElementById("apercuPhoto").style.display =
+            "none";
+
+        document.getElementById("fichierPhoto").value = "";
+
+        message.textContent =
+            "✅ Ta photo de profil a été enregistrée avec succès !";
+
+    } catch (error) {
+
+        message.textContent =
+            "Erreur : " + error.message;
+
+    }
+
+    bouton.disabled = false;
+
+    bouton.textContent = "📷 Enregistrer ma photo";
+}
+
+
+// ==================================
+// MODIFIER LE PROFIL
+// ==================================
+
+async function modifierProfil() {
+
+    const modifications = {
+
+        full_name: document.getElementById("nomComplet").value.trim(),
+
+        country: document.getElementById("pays").value.trim(),
+
+        city: document.getElementById("ville").value.trim(),
+
+        whatsapp: document.getElementById("whatsapp").value.trim(),
+
+        preferred_language: document.getElementById("langue").value
+
+    };
+
+    const message = document.getElementById("messageProfil");
+
+    if (!modifications.full_name) {
+
+        message.textContent = "Le nom complet est obligatoire.";
+
+        return;
+    }
+
+    const { error } = await client
+        .from("profiles")
+        .update(modifications)
+        .eq("id", utilisateur.id);
+
+    if (error) {
+
+        message.textContent = "Erreur : " + error.message;
+
+        return;
+    }
+
+    message.textContent =
+        "Profil mis à jour avec succès !";
+
+    await chargerProfil();
+}
+
+
+// ==================================
+// CHARGER LES FORMATIONS
+// ==================================
+
+async function chargerMesFormations() {
+
+    const zone = document.getElementById("mesFormations");
+
+    const { data, error } = await client
+        .from("training_registrations")
+        .select(`
+            id,
+            created_at,
+            trainings (
+                id,
+                title,
+                category,
+                description
+            )
+        `)
+        .eq("user_id", utilisateur.id)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+
+        zone.textContent =
+            "Erreur : " + error.message;
+
+        return;
+    }
+
+    if (!data || data.length === 0) {
+
+        zone.innerHTML =
+            "<p class='muted'>Tu n'es inscrit à aucune formation pour le moment.</p>";
+
+        return;
+    }
+
+    zone.innerHTML = "";
+
+    data.forEach(inscription => {
+
+        const formation = inscription.trainings;
+
+        if (!formation) return;
+
+        const bloc = document.createElement("div");
+
+        bloc.className = "notification";
+
+        const titre = document.createElement("h3");
+
+        titre.textContent = formation.title;
+
+        const categorie = document.createElement("p");
+
+        categorie.textContent =
+            "Catégorie : " + (formation.category || "Non précisée");
+
+        const description = document.createElement("p");
+
+        description.textContent =
+            formation.description || "";
+
+        const date = document.createElement("small");
+
+        date.textContent =
+            "Inscription : " +
+            new Date(inscription.created_at).toLocaleDateString("fr-FR");
+
+        const bouton = document.createElement("button");
+
+        bouton.className = "red";
+
+        bouton.textContent = "Annuler mon inscription";
+
+        bouton.onclick = function() {
+            annulerInscription(inscription.id);
+        };
+
+        bloc.appendChild(titre);
+        bloc.appendChild(categorie);
+        bloc.appendChild(description);
+        bloc.appendChild(date);
+        bloc.appendChild(document.createElement("br"));
+        bloc.appendChild(bouton);
+
+        zone.appendChild(bloc);
+
+    });
+}
+
+
+// ==================================
+// ANNULER UNE INSCRIPTION
+// ==================================
+
+async function annulerInscription(id) {
+
+    if (!confirm("Veux-tu vraiment annuler cette inscription ?")) {
+        return;
+    }
+
+    const { error } = await client
+        .from("training_registrations")
+        .delete()
+        .eq("id", id)
+        .eq("user_id", utilisateur.id);
+
+    if (error) {
+
+        alert("Erreur : " + error.message);
+
+        return;
+    }
+
+    alert("Inscription annulée.");
+
+    chargerMesFormations();
+}
+
+
+// ==================================
+// CHARGER LES NOTIFICATIONS
+// ==================================
+
+async function chargerNotifications() {
+
+    if (!utilisateur) return;
+
+    const zone = document.getElementById("listeNotifications");
+
+    const { data, error } = await client
+        .from("community_notifications")
+        .select("*")
+        .eq("user_id", utilisateur.id)
+        .order("created_at", { ascending: false })
+        .limit(20);
+
+    if (error) {
+
+        zone.textContent =
+            "Impossible de charger les notifications : " + error.message;
+
+        return;
+    }
+
+    if (!data || data.length === 0) {
+
+        document.getElementById("nombreNotifications").textContent = "0";
+
+        zone.innerHTML =
+            "<p class='muted'>Tu n'as aucune notification pour le moment.</p>";
+
+        return;
+    }
+
+    const nonLues = data.filter(notification =>
+        !notification.is_read
+    ).length;
+
+    document.getElementById("nombreNotifications").textContent =
+        nonLues;
+
+    zone.innerHTML = "";
+
+    data.forEach(notification => {
+
+        const bloc = document.createElement("div");
+
+        bloc.className = notification.is_read
+            ? "notification"
+            : "notification unread";
+
+        const texte = document.createElement("p");
+
+        texte.textContent = notification.message;
+
+        const date = document.createElement("small");
+
+        date.textContent =
+            new Date(notification.created_at).toLocaleString("fr-FR");
+
+        bloc.appendChild(texte);
+        bloc.appendChild(date);
+
+        if (!notification.is_read) {
+
+            const boutonLu = document.createElement("button");
+
+            boutonLu.className = "gold";
+
+            boutonLu.textContent = "Marquer comme lue";
+
+            boutonLu.onclick = function() {
+                marquerCommeLue(notification.id);
+            };
+
+            bloc.appendChild(boutonLu);
+        }
+
+        if (notification.notification_type === "private_message") {
+
+            const boutonMessage = document.createElement("a");
+
+            boutonMessage.href = "messagerie.html";
+
+            boutonMessage.classNa

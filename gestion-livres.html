@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101d38">
+
+<title>Gestion des livres - ENTRESUCCES</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f3f5f9;
+    color:#17233d;
+}
+
+header{
+    background:#101d38;
+    color:white;
+    padding:25px 15px;
+    text-align:center;
+}
+
+header h1{
+    color:#e5b84b;
+    margin:0 0 8px;
+}
+
+.container{
+    max-width:900px;
+    margin:25px auto;
+    padding:15px;
+}
+
+.card{
+    background:white;
+    padding:22px;
+    border-radius:12px;
+    margin-bottom:20px;
+    box-shadow:0 3px 12px #00000010;
+}
+
+h2{color:#14213d}
+
+label{
+    display:block;
+    margin-top:15px;
+    font-weight:bold;
+}
+
+input,select,textarea{
+    width:100%;
+    padding:13px;
+    margin-top:7px;
+    border:1px solid #ccd2dc;
+    border-radius:7px;
+    font-size:15px;
+}
+
+textarea{min-height:90px}
+
+button{
+    border:0;
+    border-radius:7px;
+    padding:12px 16px;
+    cursor:pointer;
+    font-weight:bold;
+    margin-top:12px;
+}
+
+button:disabled{
+    opacity:.6;
+    cursor:not-allowed;
+}
+
+.primary{background:#d9a82e;color:#101d38}
+.edit{background:#e6b83f;color:#17233d}
+.delete{background:#c93636;color:white}
+.cancel{background:#64748b;color:white}
+
+.pdf{
+    background:#14213d;
+    color:white;
+    text-decoration:none;
+    padding:10px 13px;
+    border-radius:6px;
+    display:inline-block;
+    margin-top:10px;
+}
+
+.book{
+    border:1px solid #e1e5ec;
+    border-radius:10px;
+    padding:17px;
+    margin-top:15px;
+    overflow-wrap:anywhere;
+}
+
+.book h3{
+    margin-top:0;
+    color:#14213d;
+}
+
+.message{
+    padding:12px;
+    border-radius:7px;
+    margin-bottom:15px;
+    display:none;
+    line-height:1.5;
+}
+
+.back{
+    display:inline-block;
+    margin-bottom:18px;
+    color:#14213d;
+}
+
+footer{
+    text-align:center;
+    padding:25px;
+    color:#667085;
+}
+
+.info{
+    color:#64748b;
+    font-size:13px;
+    line-height:1.5;
+}
+
+.book-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+}
+
+.book-actions button{
+    margin-top:12px;
+}
+
+@media(max-width:600px){
+    .container{padding:10px}
+    .card{padding:17px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>ENTRESUCCES</h1>
+    <p>Gestion de la bibliothèque numérique</p>
+    <p>Grandir ensemble avant d'entreprendre.</p>
+</header>
+
+<div class="container">
+
+<a class="back" href="admin.html">
+    ← Retour à l'administration
+</a>
+
+<div class="card">
+    <h2>📚 Administration des livres</h2>
+    <p>
+        Ajoute, modifie et organise les ressources
+        de la communauté ENTRESUCCES.
+    </p>
+    <p id="adminStatus" class="info">
+        Vérification des autorisations...
+    </p>
+</div>
+
+<div class="card">
+
+    <h2 id="formTitle">➕ Ajouter un nouveau livre</h2>
+
+    <div id="message" class="message"></div>
+
+    <form id="bookForm">
+
+        <label for="title">Titre du livre</label>
+        <input
+            type="text"
+            id="title"
+            required
+            placeholder="Titre du livre"
+        >
+
+        <label for="author">Auteur</label>
+        <input
+            type="text"
+            id="author"
+            placeholder="Nom de l'auteur"
+        >
+
+        <label for="category">Catégorie</label>
+
+        <select id="category" required>
+            <option value="">Choisir une catégorie</option>
+            <option value="Entrepreneuriat">Entrepreneuriat</option>
+            <option value="Finance">Finance</option>
+            <option value="Leadership">Leadership</option>
+            <option value="Développement personnel">Développement personnel</option>
+            <option value="Éducation">Éducation</option>
+            <option value="Autre">Autre</option>
+        </select>
+
+        <label for="description">Description</label>
+
+        <textarea
+            id="description"
+            placeholder="Présente brièvement le livre"
+        ></textarea>
+
+        <label for="pdfFile">Fichier PDF</label>
+
+        <input
+            type="file"
+            id="pdfFile"
+            accept=".pdf,application/pdf"
+        >
+
+        <p id="pdfNote" class="info">
+            PDF facultatif pour un livre sans fichier.
+            Maximum : 50 Mo.
+            Pour modifier un livre, laisse le champ vide
+            si tu souhaites conserver son ancien PDF.
+        </p>
+
+        <button
+            type="submit"
+            class="primary"
+            id="submitButton"
+        >
+            Ajouter le livre
+        </button>
+
+        <button
+            type="button"
+            class="cancel"
+            id="cancelButton"
+            style="display:none"
+        >
+            Annuler la modification
+        </button>
+
+    </form>
+</div>
+
+<div class="card">
+    <h2>📖 Livres enregistrés</h2>
+    <div id="bookList">Chargement...</div>
+</div>
+
+</div>
+
+<footer>
+    <strong>ENTRESUCCES</strong><br>
+    Grandir ensemble avant d'entreprendre.<br>
+    © 2026 ENTRESUCCES — Tous droits réservés.
+</footer>
+
+<script>
+
+// ======================================
+// CONFIGURATION SUPABASE
+// ======================================
+
+const SUPABASE_URL =
+"https://eqorqrlulfomtbysprqm.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_pKZjoNv7KRpchSoQ-hy9hQ_aAeMOOT0";
+
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const BUCKET = "entresucces-files";
+
+const MAX_FILE_SIZE = 50 * 1024 * 1024;
+
+let editingId = null;
+let currentFileUrl = null;
+let currentFilePath = null;
+let busy = false;
+
+const form = document.getElementById("bookForm");
+const message = document.getElementById("message");
+const bookList = document.getElementById("bookList");
+
+const submitButton =
+document.getElementById("submitButton");
+
+const cancelButton =
+document.getElementById("cancelButton");
+
+
+// ======================================
+// AFFICHER LES MESSAGES
+// ======================================
+
+function showMessage(text, success=true){
+
+    message.style.display = "block";
+    message.textContent = text;
+
+    message.style.background =
+        success ? "#d9f7e5" : "#ffe0e0";
+
+    message.style.color =
+        success ? "#126b37" : "#a51f1f";
+
+}
+
+function hideMessage(){
+
+    message.style.display = "none";
+
+}
+
+
+// ======================================
+// GESTION DU BOUTON
+// ======================================
+
+function setBusy(value){
+
+    busy = value;
+
+    submitButton.disabled = value;
+
+    cancelButton.disabled = value;
+
+    if(value){
+
+        submitButton.textContent =
+            "Traitement en cours...";
+
+    }else{
+
+        submitButton.textContent = editingId
+            ? "Enregistrer les modifications"
+            : "Ajouter le livre";
+
+    }
+
+}
+
+
+// ======================================
+// VÉRIFICATION ADMINISTRATEUR
+// ======================================
+
+async function verifyAdmin(){
+
+    const {data,error} = await client.auth.getUser();
+
+    if(error || !data.user){
+
+        window.location.replace("connexion.html");
+
+        return false;
+    }
+
+    const user = data.user;
+
+    const {data:profile,error:profileError} = await client
+        .from("profiles")
+        .select("role")
+        .eq("id",user.id)
+        .maybeSingle();
+
+    if(profileError){
+
+        document.body.innerHTML =
+            "<h2 style='text-align:center;margin-top:60px'>"+
+            "Impossible de vérifier les autorisations : "+
+            profileError.message+
+            "</h2>";
+
+        return false;
+    }
+
+    if(!profile || !["admin","super_admin"].includes(profile.role)){
+
+        document.body.innerHTML =
+            "<h2 style='text-align:center;margin-top:60px'>"+
+            "Accès réservé aux administrateurs autorisés."+
+            "</h2>";
+
+        return false;
+    }
+
+    document.getElementById("adminStatus").textContent =
+        "Connecté en tant que : " + profile.role;
+
+    return true;
+}
+
+
+// ======================================
+// EXTRACTION DU CHEMIN DU PDF
+// ======================================
+
+function getStoragePath(url){
+
+    if(!url) return null;
+
+    try{
+
+        const parsed = new URL(url);
+
+        const marker =
+            "/storage/v1/object/public/" + BUCKET + "/";
+
+        const position = parsed.pathname.indexOf(marker);
+
+        if(position === -1) return null;
+
+        return decodeURIComponent(
+            parsed.pathname.substring(position + marker.length)
+        );
+
+    }catch(error){
+
+        return null;
+    }
+
+}
+
+
+// ======================================
+// SUPPRIMER UN PDF DU STOCKAGE
+// ======================================
+
+async function removeStorageFile(path){
+
+    if(!path) return true;
+
+    const {error} = await client.storage
+        .from(BUCKET)
+        .remove([path]);
+
+    if(error){
+
+        console.warn(
+            "Impossible de supprimer le PDF :",
+            error.message
+        );
+
+        return false;
+    }
+
+    return true;
+}
+
+
+// ======================================
+// NOTIFICATION AUTOMATIQUE
+// ======================================
+
+async function envoyerNotificationNouveauLivre(book){
+
+    const titre = "📚 Nouveau livre disponible !";
+
+    const contenu =
+        "Découvrez notre nouveau livre : " +
+        book.title +
+        ". Catégorie : " +
+        book.category +
+        ". Retrouvez-le dans la bibliothèque ENTRESUCCES.";
+
+    const targetUrl = new URL(
+        "./bibliotheque.html",
+        window.location.href
+    ).href;
+
+    try{
+
+        const {data,error} = await client.functions.invoke(
+            "send-web-push",
+            {
+                body:{
+                    title:titre,
+                    message:contenu,
+                    target_url:targetUrl
+                }
+            }
+        );
+
+        if(error){
+
+            console.error(
+                "Erreur notification :",
+                error
+            );
+
+            return {
+                success:false,
+                message:error.message
+            };
+        }
+
+        const envoyees = data?.sent ?? 0;
+        const echecs = data?.failed ?? 0;
+
+        console.log(
+            "Résultat notification :",
+            data
+        );
+
+        return {
+            success:true,
+            sent:envoyees,
+            failed:echecs
+        };
+
+    }catch(error){
+
+        console.error(
+            "Erreur lors de l'envoi Push :",
+            error
+        );
+
+        return {
+            success:false,
+            message:error.message
+        };
+
+    }
+
+}
+
+
+// ======================================
+// CHARGER LES LIVRES
+// ======================================
+
+async function loadBooks(){
+
+    bookList.textContent = "Chargement des livres...";
+
+    try{
+
+        const {data,error} = await client
+            .from("books")
+            .select("*")
+            .order("created_at",{ascending:false});
+
+        if(error) throw error;
+
+        if(!data || data.length === 0){
+
+            bookList.textContent =
+                "Aucun livre enregistré pour le moment.";
+
+            return;
+        }
+
+        bookList.innerHTML = "";
+
+        data.forEach(book=>{
+
+            const item = document.createElement("div");
+
+            item.className = "book";
+
+            const title = document.createElement("h3");
+
+            title.textContent = "📘 " + (book.title || "");
+
+            const author = document.createElement("p");
+
+            author.textContent =
+                "Auteur : " + (book.author || "Non renseigné");
+
+            const category = document.createElement("p");
+
+            category.textContent =
+                "Catégorie : " + (book.category || "Non classé");
+
+            const description = document.createElement("p");
+
+            description.textContent =
+                book.description || "Aucune description.";
+
+            item.append(
+                title,
+                author,
+                category,
+                description
+            );
+
+            if(book.file_url){
+
+                const pdf = document.createElement("a");
+
+                pdf.href = book.file_url;
+
+                pdf.target = "_blank";
+
+                pdf.rel = "noopener noreferrer";
+
+                pdf.className = "pdf";
+
+                pdf.textContent = "📄 Consulter le PDF";
+
+                item.appendChild(pdf);
+
+            }else{
+
+                const noPdf = document.createElement("p");
+
+                noPdf.textContent = "Aucun PDF associé.";
+
+                item.appendChild(noPdf);
+
+            }
+
+            const actions = document.createElement("div");
+
+            actions.className = "book-actions";
+
+            const editButton = document.createElement("button");
+
+            editButton.className = "edit";
+
+            editButton.textContent = "✏️ Modifier";
+
+            editButton.addEventListener("click",()=>{
+
+                editBook(book);
+
+            });
+
+            const deleteButton = document.createElement("button");
+
+            deleteButton.className = "delete";
+
+            deleteButton.textContent = "🗑️ Supprimer";
+
+            deleteButton.addEventListener("click",()=>{
+
+                deleteBook(book);
+
+            });
+
+            actions.append(editButton,deleteButton);
+
+            item.appendChild(actions);
+
+            bookList.appendChild(item);
+
+        });
+
+    }catch(error){
+
+        bookList.textContent =
+            "Erreur de chargement : " + error.message;
+
+    }
+
+}
+
+
+// ======================================
+// MODIFIER UN LIVRE
+// ======================================
+
+function editBook(book){
+
+    editingId = book.id;
+
+    currentFileUrl = book.file_url || null;
+
+    currentFilePath = getStoragePath(currentFileUrl);
+
+    document.getElementById("title").value =
+        book.title || "";
+
+    document.getElementById("author").value =
+        book.author || "";
+
+    document.getElementById("category").value =
+        book.category || "";
+
+    document.getElementById("description").value =
+        book.description || "";
+
+    document.getElementById("pdfFile").value = "";
+
+    document.getElementById("formTitle").textContent =
+        "✏️ Modifier le livre";
+
+    cancelButton.style.display = "inline-block";
+
+    submitButton.textContent =
+        "Enregistrer les modifications";
+
+    showMessage(
+        "Modification du livre : " + book.title,
+        true
+    );
+
+    window.scrollTo({
+        top:0,
+        behavior:"smooth"
+    });
+
+}
+
+
+// ======================================
+// ANNULER LA MODIFICATION
+// ======================================
+
+function cancelEdit(){
+
+    editingId = null;
+
+    currentFileUrl = null;
+
+    currentFilePath = null;
+
+    form.reset();
+
+    document.getElementById("formTitle").textContent =
+        "➕ Ajouter un nouveau livre";
+
+    cancelButton.style.display = "none";
+
+    submitButton.textContent = "Ajouter le livre";
+
+    hideMessage();
+
+}
+
+cancelButton.addEventListener("click",cancelEdit);
+
+
+// ======================================
+// SUPPRIMER UN LIVRE
+// ======================================
+
+async function deleteBook(book){
+
+    if(busy) return;
+
+    const confirmation = confirm(
+        "Veux-tu vraiment supprimer le livre : " +
+        book.title + " ?"
+    );
+
+    if(!confirmation) return;
+
+    setBusy(true);
+
+    showMessage(
+        "Suppression du livre en cours...",
+        true
+    );
+
+    try{
+
+        const {error} = await client
+            .from("books")
+            .delete()
+            .eq("id",book.id);
+
+        if(error) throw error;
+
+        const path = getStoragePath(book.file_url);
+
+        let warning = "";
+
+        if(path){
+
+            const removed = await removeStorageFile(path);
+
+            if(!removed){
+
+                warning =
+                    " Attention : le PDF n'a pas pu être supprimé du stockage.";
+
+            }
+
+        }
+
+        if(editingId === book.id){
+
+            cancelEdit();
+
+        }
+
+        await loadBooks();
+
+        showMessage(
+            "Livre supprimé avec succès !" + warning,
+            true
+        );
+
+    }catch(error){
+
+        showMessage(
+            "Erreur pendant la suppression : " + error.message,
+            false
+        );
+
+    }finally{
+
+        setBusy(false);
+
+    }
+
+}
+
+
+// ======================================
+// AJOUTER OU MODIFIER UN LIVRE
+// ======================================
+
+form.addEventListener("submit",async function(event){
+
+    event.preventDefault();
+
+    if(busy) return;
+
+    const title =
+        document.getElementById("title").value.trim();
+
+    const author =
+        document.getElementById("author").value.trim();
+
+    const category =
+        document.getElementById("category").value;
+
+    const description =
+        document.getElementById("description").value.trim();
+
+    const file =
+        document.getElementById("pdfFile").files[0];
+
+    if(!title || !category){
+
+        showMessage(
+            "Veuillez remplir le titre et la catégorie.",
+            false
+        );
+
+        return;
+    }
+
+    if(file){
+
+        const validPdf =
+            file.type === "application/pdf" ||
+            file.name.toLowerCase().endsWith(".pdf");
+
+        if(!validPdf){
+
+            showMessage(
+                "Veuillez sélectionner un véritable fichier PDF.",
+                false
+            );
+
+            return;
+        }
+
+        if(file.size > MAX_FILE_SIZE){
+
+            showMessage(
+                "Le PDF ne doit pas dépasser 50 Mo.",
+                false
+            );
+
+            return;
+        }
+
+    }
+
+    setBusy(true);
+
+    let newUploadedPath = null;
+
+    try{
+
+        let fileUrl = currentFileUrl;
+
+        // IMPORTATION DU PDF
+
+        if(file){
+
+            showMessage(
+                "Importation du PDF...",
+                true
+            );
+
+            const safeName = file.name
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g,"")
+                .replace(/[^a-zA-Z0-9._-]/g,"_");
+
+            newUploadedPath =
+                "books/" + Date.now() + "_" + safeName;
+
+            const {error:uploadError} = await client.storage
+                .from(BUCKET)
+                .upload(newUploadedPath,file,{
+                    contentType:"application/pdf",
+                    upsert:false
+                });
+
+            if(uploadError) throw uploadError;
+
+            const {data:urlData} = client.storage
+                .from(BUCKET)
+                .getPublicUrl(newUploadedPath);
+
+            fileUrl = urlData.publicUrl;
+
+        }
+
+        const bookData = {
+
+            title:title,
+
+            author:author || null,
+
+            category:category,
+
+            description:description || null,
+
+            file_url:fileUrl
+
+        };
+
+        let result;
+
+        // ==================================
+        // MODIFICATION
+        // ==================================
+
+        if(editingId){
+
+            result = await client
+                .from("books")
+                .update(bookData)
+                .eq("id",editingId);
+
+        }
+
+        // ==================================
+        // AJOUT D'UN NOUVEAU LIVRE
+        // ==================================
+
+        else{
+
+            result = await client
+                .from("books")
+                .insert([bookData])
+                .select()
+                .single();
+
+        }
+
+        if(result.error) throw result.error;
+
+
+        // ==================================
+        // SUPPRESSION ANCIEN PDF
+        // ==================================
+
+        let warning = "";
+
+        if(editingId && file && currentFilePath){
+
+            const removed = await removeStorageFile(
+                currentFilePath
+            );
+
+            if(!removed){
+
+                warning =
+                    " L'ancien PDF n'a pas pu être supprimé.";
+
+            }
+
+        }
+
+
+        // ==================================
+        // PRÉPARATION DU RÉSULTAT
+        // ==================================
+
+        const isNewBook = !editingId;
+
+        const nouveauLivre = isNewBook
+            ? result.data
+            : null;
+
+        const successText = isNewBook
+            ? "Livre ajouté avec succès ! 🎉"
+            : "Livre modifié avec succès ! 🎉";
+
+
+        // ==================================
+        // RÉINITIALISATION DU FORMULAIRE
+        // ==================================
+
+        editingId = null;
+
+        currentFileUrl = null;
+
+        currentFilePath = null;
+
+        form.reset();
+
+        document.getElementById("formTitle").textContent =
+            "➕ Ajouter un nouveau livre";
+
+        cancelButton.style.display = "none";
+
+
+        // ==================================
+        // ACTUALISER LA BIBLIOTHÈQUE
+        // ==================================
+
+        await loadBooks();
+
+
+        // ==================================
+        // NOTIFICATION AUTOMATIQUE
+        // UNIQUEMENT POUR UN NOUVEAU LIVRE
+        // ==================================
+
+        if(isNewBook && nouveauLivre){
+
+            showMessage(
+                successText +
+                " Envoi de la notification aux membres...",
+                true
+            );
+
+            const resultatPush =
+                await envoyerNotificationNouveauLivre(
+                    nouveauLivre
+                );
+
+            if(resultatPush.success){
+
+                showMessage(
+                    successText +
+                    "\n🔔 Notifications envoyées : " +
+                    resultatPush.sent +
+                    ". Échecs : " +
+                    resultatPush.failed +
+                    "." +
+                    warning,
+                    true
+                );
+
+            }else{
+
+                showMessage(
+                    successText +
+                    "\n⚠️ Le livre est bien enregistré, mais la notification n'a pas pu être envoyée : " +
+                    resultatPush.message +
+                    warning,
+                    true
+                );
+
+            }
+
+        }else{
+
+            showMessage(
+                successText + warning,
+                true
+            );
+
+        }
+
+    }catch(error){
+
+        // Si l'importation du PDF a réussi mais que
+        // l'enregistrement du livre a échoué,
+        // on supprime le nouveau fichier importé.
+
+        if(newUploadedPath){
+
+            await removeStorageFile(newUploadedPath);
+
+        }
+
+        showMessage(
+            "Une erreur est survenue : " + error.message,
+            false
+        );
+
+    }finally{
+
+        setBusy(false);
+
+    }
+
+});
+
+
+// ======================================
+// DÉMARRAGE
+// ======================================
+
+(async function start(){
+
+    const allowed = await verifyAdmin();
+
+    if(allowed){
+
+        await loadBooks();
+
+    }
+
+})();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formations | ENTRESUCCES</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#101d35;--gold:#d6aa45;--white:#fff;--bg:#f4f6fa}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#222}
+header{background:var(--navy);color:white;padding:22px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header h2{margin:0;color:var(--gold)}
+header a{color:white;text-decoration:none;margin:5px}
+.hero{background:var(--navy);color:white;text-align:center;padding:55px 20px}
+.hero h1{color:var(--gold);font-size:32px}
+.hero p{max-width:650px;margin:auto;line-height:1.7}
+.container{max-width:1100px;margin:35px auto;padding:0 18px}
+.search{width:100%;padding:14px;border:1px solid #ddd;border-radius:8px;margin-bottom:20px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.card{background:white;padding:23px;border-radius:12px;box-shadow:0 3px 12px #00000010}
+.card h3{color:var(--navy);margin-top:0}
+.badge{display:inline-block;background:#fff1cc;color:#775400;padding:6px 10px;border-radius:20px;font-size:12px}
+.card p{line-height:1.6;color:#555}
+button{background:var(--gold);border:0;padding:12px 18px;border-radius:7px;font-weight:bold;cursor:pointer;color:var(--navy)}
+button:disabled{opacity:.6;cursor:not-allowed}
+.message{text-align:center;padding:25px;color:#555}
+.status{margin:12px 0;font-size:13px;color:#16834b}
+footer{background:var(--navy);color:white;text-align:center;padding:25px;margin-top:50px}
+footer a{color:var(--gold)}
+</style>
+</head>
+<body>
+
+<header>
+<h2>ENTRESUCCES</h2>
+<nav>
+<a href="index.html">Accueil</a>
+<a href="dashboard.html">Mon espace</a>
+<a href="contact.html">Contact</a>
+</nav>
+</header>
+
+<section class="hero">
+<h1>Nos formations</h1>
+<p>Développez vos compétences, transformez votre état d'esprit et préparez-vous à construire votre avenir. Grandir ensemble avant d'entreprendre.</p>
+</section>
+
+<main class="container">
+<input class="search" id="search" type="search" placeholder="Rechercher une formation...">
+<div id="message" class="message">Chargement des formations...</div>
+<div id="formations" class="grid"></div>
+</main>
+
+<footer>
+<p>ENTRESUCCES — Grandir ensemble avant d'entreprendre.</p>
+<p>Contact : <a href="mailto:entresucces@gmail.com">entresucces@gmail.com</a></p>
+</footer>
+
+<script>
+const SUPABASE_URL = "https://eqorqrlulfomtbysprqm.supabase.co";
+const SUPABASE_KEY = "sb_publishable_pKZjoNv7KRpchSoQ-hy9hQ_aAeMOOT0";
+
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let formations = [];
+let user = null;
+let inscriptions = [];
+
+async function initialiser(){
+    const {data:authData} = await client.auth.getUser();
+    user = authData.user;
+
+    if(user){
+        const {data,error} = await client
+            .from("training_registrations")
+            .select("training_id")
+            .eq("user_id",user.id);
+
+        if(error){
+            console.error(error);
+        }else{
+            inscriptions = data || [];
+        }
+    }
+
+    await chargerFormations();
+}
+
+async function chargerFormations(){
+    const zone = document.getElementById("formations");
+    const message = document.getElementById("message");
+
+    const {data,error} = await client
+        .from("trainings")
+        .select("*")
+        .order("created_at",{ascending:false});
+
+    if(error){
+        message.textContent = "Impossible de charger les formations. Vérifiez votre connexion.";
+        console.error(error);
+        return;
+    }
+
+    formations = data || [];
+
+    if(formations.length === 0){
+        message.textContent = "Aucune formation disponible pour le moment. Revenez bientôt !";
+        return;
+    }
+
+    message.textContent = "";
+    afficherFormations(formations);
+}
+
+function afficherFormations(liste){
+    const zone = document.getElementById("formations");
+    zone.innerHTML = "";
+
+    if(liste.length === 0){
+        zone.innerHTML = '<p class="message">Aucun résultat trouvé.</p>';
+        return;
+    }
+
+    liste.forEach(f=>{
+        const dejaInscrit = inscriptions.some(i=>String(i.training_id)===String(f.id));
+
+        const carte = document.createElement("article");
+        carte.className = "card";
+
+        const titre = document.createElement("h3");
+        titre.textContent = f.title || "Formation";
+
+        const categorie = document.createElement("span");
+        categorie.className = "badge";
+        categorie.textContent = f.category || "Formation";
+
+        const description = document.createElement("p");
+        description.textContent = f.description || "Aucune description disponible.";
+
+        const statut = document.createElement("div");
+        statut.className = "status";
+        statut.textContent = dejaInscrit ? "✓ Vous êtes déjà inscrit à cette formation." : "";
+
+        const bouton = document.createElement("button");
+        bouton.textContent = dejaInscrit ? "Déjà inscrit" : "S'inscrire";
+        bouton.disabled = dejaInscrit;
+        bouton.addEventListener("click",()=>inscrire(f.id,bouton,statut));
+
+        carte.append(titre,categorie,description,statut,bouton);
+        zone.appendChild(carte);
+    });
+}
+
+async function inscrire(trainingId,bouton,statut){
+    if(!user){
+        alert("Connectez-vous pour vous inscrire à cette formation.");
+        window.location.href = "connexion.html";
+        return;
+    }
+
+    bouton.disabled = true;
+    bouton.textContent = "Inscription...";
+
+    const {error} = await client
+        .from("training_registrations")
+        .insert({
+            training_id:trainingId,
+            user_id:user.id
+        });
+
+    if(error){
+        console.error(error);
+
+        if(error.code === "23505"){
+            statut.textContent = "Vous êtes déjà inscrit à cette formation.";
+            bouton.textContent = "Déjà inscrit";
+        }else{
+            alert("Impossible de vous inscrire. Vérifiez votre connexion et réessayez.");
+            bouton.textContent = "Réessayer";
+            bouton.disabled = false;
+        }
+        return;
+    }
+
+    inscriptions.push({training_id:trainingId});
+    statut.textContent = "✓ Inscription réussie ! Retrouvez cette formation dans votre espace membre.";
+    bouton.textContent = "Déjà inscrit";
+}
+
+document.getElementById("search").addEventListener("input",function(){
+    const recherche = this.value.toLowerCase();
+
+    const resultats = formations.filter(f=>
+        (f.title || "").toLowerCase().includes(recherche) ||
+        (f.category || "").toLowerCase().includes(recherche) ||
+        (f.description || "").toLowerCase().includes(recherche)
+    );
+
+    afficherFormations(resultats);
+});
+
+initialiser();
+</script>
+
+</body>
+</html>

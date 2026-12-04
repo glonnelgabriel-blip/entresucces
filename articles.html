@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Articles | ENTRESUCCES</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+    --navy:#101d35;
+    --gold:#d6aa45;
+    --bg:#f4f6fa;
+}
+
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:var(--bg);
+    color:#222;
+}
+
+header{
+    background:var(--navy);
+    color:white;
+    text-align:center;
+    padding:35px 15px;
+}
+
+header h1{
+    color:var(--gold);
+    margin:0;
+}
+
+header p{line-height:1.6}
+
+.container{
+    max-width:950px;
+    margin:30px auto;
+    padding:15px;
+}
+
+.intro{
+    text-align:center;
+    margin-bottom:25px;
+}
+
+.intro h2{color:var(--navy)}
+
+.search{
+    width:100%;
+    padding:15px;
+    border:1px solid #ddd;
+    border-radius:8px;
+    font-size:16px;
+    margin-bottom:20px;
+}
+
+.card{
+    background:white;
+    padding:22px;
+    border-radius:12px;
+    margin-bottom:20px;
+    box-shadow:0 3px 12px #00000010;
+}
+
+.card h3{
+    color:var(--navy);
+    margin-top:0;
+}
+
+.date{
+    font-size:13px;
+    color:#888;
+}
+
+.contenu{
+    line-height:1.8;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+}
+
+button{
+    background:var(--gold);
+    color:var(--navy);
+    border:0;
+    padding:11px 17px;
+    border-radius:7px;
+    font-weight:bold;
+    cursor:pointer;
+    margin-top:10px;
+}
+
+.message{
+    text-align:center;
+    padding:25px;
+    background:white;
+    border-radius:10px;
+}
+
+footer{
+    background:var(--navy);
+    color:white;
+    text-align:center;
+    padding:25px;
+    margin-top:40px;
+}
+
+footer a{
+    color:var(--gold);
+}
+
+.retour{
+    display:inline-block;
+    margin-top:20px;
+    color:#a77b16;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>ENTRESUCCES</h1>
+    <p>Grandir ensemble avant d'entreprendre.</p>
+</header>
+
+<main class="container">
+
+    <div class="intro">
+        <h2>📝 Nos articles</h2>
+        <p>
+            Des idées, des conseils et des réflexions
+            pour développer ton état d'esprit et avancer.
+        </p>
+    </div>
+
+    <input
+        type="search"
+        id="recherche"
+        class="search"
+        placeholder="🔎 Rechercher un article..."
+    >
+
+    <div id="liste" class="message">
+        Chargement des articles...
+    </div>
+
+    <a href="index.html" class="retour">← Retour à l'accueil</a>
+
+</main>
+
+<footer>
+    <p>ENTRESUCCES</p>
+    <p>Grandir ensemble avant d'entreprendre.</p>
+    <p>
+        Contact :
+        <a href="mailto:entresucces@gmail.com">
+            entresucces@gmail.com
+        </a>
+    </p>
+    <p>© 2026 ENTRESUCCES</p>
+</footer>
+
+<script>
+
+const SUPABASE_URL =
+"https://eqorqrlulfomtbysprqm.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_pKZjoNv7KRpchSoQ-hy9hQ_aAeMOOT0";
+
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const liste = document.getElementById("liste");
+const recherche = document.getElementById("recherche");
+
+let articles = [];
+
+async function chargerArticles(){
+
+    liste.textContent = "Chargement des articles...";
+
+    const {data,error} = await client
+        .from("articles")
+        .select("*")
+        .order("created_at",{ascending:false});
+
+    if(error){
+        liste.textContent =
+        "Impossible de charger les articles : "+error.message;
+        console.error(error);
+        return;
+    }
+
+    articles = data || [];
+
+    afficherArticles(articles);
+}
+
+function afficherArticles(donnees){
+
+    liste.innerHTML = "";
+
+    if(donnees.length === 0){
+
+        liste.textContent =
+        "Aucun article trouvé pour le moment.";
+
+        return;
+    }
+
+    donnees.forEach(article=>{
+
+        const carte = document.createElement("article");
+        carte.className = "card";
+
+        const titre = document.createElement("h3");
+        titre.textContent = article.title;
+
+        const date = document.createElement("p");
+        date.className = "date";
+
+        date.textContent = article.created_at
+            ? "Publié le " +
+              new Date(article.created_at).toLocaleDateString("fr-FR")
+            : "";
+
+        const contenu = document.createElement("p");
+        contenu.className = "contenu";
+
+        const texte = article.content || "";
+        const limite = 450;
+
+        contenu.textContent = texte.length > limite
+            ? texte.substring(0,limite) + "..."
+            : texte;
+
+        carte.appendChild(titre);
+        carte.appendChild(date);
+        carte.appendChild(contenu);
+
+        if(texte.length > limite){
+
+            const bouton = document.createElement("button");
+            bouton.textContent = "Lire la suite";
+
+            let ouvert = false;
+
+            bouton.onclick = ()=>{
+
+                ouvert = !ouvert;
+
+                contenu.textContent = ouvert
+                    ? texte
+                    : texte.substring(0,limite)+"...";
+
+                bouton.textContent = ouvert
+                    ? "Réduire"
+                    : "Lire la suite";
+            };
+
+            carte.appendChild(bouton);
+        }
+
+        liste.appendChild(carte);
+    });
+}
+
+recherche.addEventListener("input",()=>{
+
+    const mot = recherche.value.toLowerCase().trim();
+
+    const resultats = articles.filter(article=>{
+
+        const titre = (article.title || "").toLowerCase();
+        const contenu = (article.content || "").toLowerCase();
+
+        return titre.includes(mot) || contenu.includes(mot);
+    });
+
+    afficherArticles(resultats);
+});
+
+chargerArticles();
+
+</script>
+
+</body>
+</html>

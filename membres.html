@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestion des membres - ENTRESUCCES</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f3f5f9;
+    color:#17243a;
+}
+
+header{
+    background:#101f3c;
+    color:white;
+    padding:22px;
+    text-align:center;
+}
+
+header h1{color:#e6bd55;margin:0}
+
+main{
+    max-width:1200px;
+    margin:auto;
+    padding:20px;
+}
+
+.top{
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    margin-bottom:20px;
+}
+
+button,.back{
+    background:#142746;
+    color:white;
+    border:0;
+    padding:11px 16px;
+    border-radius:6px;
+    cursor:pointer;
+    text-decoration:none;
+    display:inline-block;
+}
+
+.search{
+    width:100%;
+    padding:13px;
+    border:1px solid #ccd2dc;
+    border-radius:7px;
+    margin:15px 0;
+    font-size:16px;
+}
+
+.summary{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:15px;
+}
+
+.box{
+    background:white;
+    padding:20px;
+    border-left:5px solid #d9ad42;
+    border-radius:10px;
+}
+
+.box strong{
+    display:block;
+    font-size:30px;
+    margin-top:10px;
+}
+
+.table-container{
+    background:white;
+    border-radius:10px;
+    overflow-x:auto;
+    margin-top:20px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:850px;
+}
+
+th,td{
+    padding:13px;
+    border-bottom:1px solid #eee;
+    text-align:left;
+}
+
+th{
+    background:#142746;
+    color:white;
+}
+
+tr:hover{background:#f8f9fc}
+
+#message{
+    display:none;
+    padding:13px;
+    border-radius:7px;
+    margin:15px 0;
+}
+
+footer{
+    text-align:center;
+    padding:25px;
+    color:#687386;
+}
+
+@media(max-width:600px){
+    main{padding:12px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>ENTRESUCCES</h1>
+    <p>Gestion des membres</p>
+</header>
+
+<main>
+
+<section class="top">
+    <h2>👥 Membres de la communauté</h2>
+    <p>Bienvenue dans l'espace de gestion des membres.</p>
+    <a class="back" href="admin.html">← Retour à l'administration</a>
+    <button id="refresh">Actualiser</button>
+</section>
+
+<div id="message"></div>
+
+<section class="summary">
+
+    <div class="box">
+        <span>Total des membres</span>
+        <strong id="total">...</strong>
+    </div>
+
+    <div class="box">
+        <span>Membres francophones</span>
+        <strong id="francais">...</strong>
+    </div>
+
+    <div class="box">
+        <span>Membres anglophones</span>
+        <strong id="anglais">...</strong>
+    </div>
+
+</section>
+
+<input
+    type="search"
+    id="search"
+    class="search"
+    placeholder="Rechercher un membre par nom, pays, ville ou e-mail..."
+>
+
+<div class="table-container">
+
+<table>
+<thead>
+<tr>
+    <th>Nom complet</th>
+    <th>E-mail</th>
+    <th>Pays</th>
+    <th>Ville</th>
+    <th>WhatsApp</th>
+    <th>Langue</th>
+    <th>Date d'inscription</th>
+</tr>
+</thead>
+
+<tbody id="membersList">
+<tr>
+    <td colspan="7">Chargement des membres...</td>
+</tr>
+</tbody>
+
+</table>
+</div>
+
+</main>
+
+<footer>
+© 2026 ENTRESUCCES<br>
+Grandir ensemble avant d'entreprendre.
+</footer>
+
+<script>
+const SUPABASE_URL =
+"https://eqorqrlulfomtbysprqm.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_pKZjoNv7KRpchSoQ-hy9hQ_aAeMOOT0";
+
+const client = supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const message = document.getElementById("message");
+const membersList = document.getElementById("membersList");
+
+let members = [];
+
+function showMessage(text,error=false){
+    message.style.display="block";
+    message.style.background=error?"#ffe5e5":"#e5f8eb";
+    message.style.color=error?"#a00000":"#17652b";
+    message.textContent=text;
+}
+
+async function verifyAdmin(){
+
+    const {data,error} = await client.auth.getUser();
+
+    if(error || !data.user){
+        window.location.href="connexion.html";
+        return false;
+    }
+
+    const {data:profile,error:profileError} = await client
+        .from("profiles")
+        .select("role")
+        .eq("id",data.user.id)
+        .single();
+
+    if(profileError || !profile || profile.role!=="admin"){
+        showMessage("Accès réservé aux administrateurs.",true);
+        return false;
+    }
+
+    return true;
+}
+
+async function loadMembers(){
+
+    membersList.innerHTML =
+    "<tr><td colspan='7'>Chargement...</td></tr>";
+
+    const {data,error} = await client
+        .from("profiles")
+        .select("full_name,email,country,city,whatsapp,preferred_language,created_at")
+        .order("created_at",{ascending:false});
+
+    if(error){
+        membersList.innerHTML =
+        "<tr><td colspan='7'>Impossible de charger les membres.</td></tr>";
+
+        showMessage(error.message,true);
+        console.error(error);
+        return;
+    }
+
+    members=data || [];
+
+    document.getElementById("total").textContent=members.length;
+
+    document.getElementById("francais").textContent=
+    members.filter(m=>m.preferred_language==="fr").length;
+
+    document.getElementById("anglais").textContent=
+    members.filter(m=>m.preferred_language==="en").length;
+
+    displayMembers(members);
+}
+
+function displayMembers(list){
+
+    membersList.innerHTML="";
+
+    if(list.length===0){
+        membersList.innerHTML=
+        "<tr><td colspan='7'>Aucun membre trouvé.</td></tr>";
+        return;
+    }
+
+    list.forEach(member=>{
+
+        const tr=document.createElement("tr");
+
+        const values=[
+            member.full_name || "Non renseigné",
+            member.email || "Non renseigné",
+            member.country || "Non renseigné",
+            member.city || "Non renseigné",
+            member.whatsapp || "Non renseigné",
+            member.preferred_language || "Non renseignée",
+            member.created_at
+                ? new Date(member.created_at).toLocaleDateString("fr-FR")
+                : "Non renseignée"
+        ];
+
+        values.forEach(value=>{
+            const td=document.createElement("td");
+            td.textContent=value;
+            tr.appendChild(td);
+        });
+
+        membersList.appendChild(tr);
+    });
+}
+
+document.getElementById("search").addEventListener(
+    "input",
+    function(){
+
+        const term=this.value.toLowerCase().trim();
+
+        const filtered=members.filter(member=>
+            [
+                member.full_name,
+                member.email,
+                member.country,
+                member.city,
+                member.whatsapp
+            ].some(value=>
+                (value || "").toLowerCase().includes(term)
+            )
+        );
+
+        displayMembers(filtered);
+    }
+);
+
+document.getElementById("refresh").addEventListener(
+    "click",
+    loadMembers
+);
+
+async function start(){
+    const allowed=await verifyAdmin();
+
+    if(allowed){
+        await loadMembers();
+    }
+}
+
+start();
+</script>
+
+</body>
+</html>

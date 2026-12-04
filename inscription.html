@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inscription - ENTRESUCCES</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f2f5f9;
+    color:#263548;
+}
+
+header{
+    background:#071b35;
+    color:white;
+    text-align:center;
+    padding:25px;
+}
+
+header h1{color:#d6ad53}
+
+.container{
+    max-width:500px;
+    margin:30px auto;
+    padding:20px;
+}
+
+.card{
+    background:white;
+    padding:25px;
+    border-radius:12px;
+    box-shadow:0 3px 12px rgba(0,0,0,.08);
+}
+
+h2{color:#071b35;text-align:center}
+
+input,select{
+    width:100%;
+    padding:13px;
+    margin:8px 0 16px;
+    border:1px solid #ccd3dc;
+    border-radius:7px;
+    font-size:15px;
+}
+
+label{font-weight:bold}
+
+.checkbox{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin:0 0 18px;
+    font-weight:normal;
+}
+
+.checkbox input{
+    width:auto;
+    margin:0;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    background:#071b35;
+    color:white;
+    border:0;
+    border-radius:7px;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:hover{background:#d6ad53;color:#071b35}
+
+a{color:#071b35}
+
+#message{
+    text-align:center;
+    margin-top:15px;
+    font-weight:bold;
+}
+
+footer{
+    text-align:center;
+    padding:20px;
+    color:#071b35;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>ENTRESUCCES</h1>
+    <p>Grandir ensemble avant d'entreprendre.</p>
+</header>
+
+<div class="container">
+<div class="card">
+
+<h2>Rejoins notre communauté</h2>
+
+<form id="formInscription">
+
+<label>Nom complet</label>
+<input type="text" id="nom" required>
+
+<label>Pays</label>
+<input type="text" id="pays" required>
+
+<label>Ville</label>
+<input type="text" id="ville" required>
+
+<label>Adresse e-mail</label>
+<input type="email" id="email" required>
+
+<label>Numéro WhatsApp</label>
+<input type="tel" id="whatsapp" required>
+
+<label>Langue préférée</label>
+<select id="langue">
+<option value="fr">Français</option>
+<option value="en">English</option>
+<option value="de">Deutsch</option>
+<option value="pt">Português</option>
+<option value="sw">Kiswahili</option>
+<option value="tsh">Tshiluba</option>
+<option value="kik">Kikongo</option>
+<option value="lin">Lingala</option>
+</select>
+
+<label>Mot de passe</label>
+<input type="password" id="password" required minlength="6">
+
+<label>Confirmer le mot de passe</label>
+<input type="password" id="confirmation" required minlength="6">
+
+<label class="checkbox">
+    <input type="checkbox" id="afficher">
+    Afficher le mot de passe
+</label>
+
+<button type="submit" id="bouton">
+Créer mon compte
+</button>
+
+</form>
+
+<p id="message"></p>
+
+<p style="text-align:center">
+<a href="index.html">Retour à l'accueil</a>
+</p>
+
+</div>
+</div>
+
+<footer>
+    © 2026 ENTRESUCCES
+</footer>
+
+<script>
+
+const SUPABASE_URL =
+"https://eqorqrlulfomtbysprqm.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_pKZjoNv7KRpchSoQ-hy9hQ_aAeMOOT0";
+
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+/* AFFICHER OU MASQUER LES MOTS DE PASSE */
+
+document.getElementById("afficher").addEventListener("change",function(){
+
+    const type = this.checked ? "text" : "password";
+
+    document.getElementById("password").type = type;
+    document.getElementById("confirmation").type = type;
+
+});
+
+/* INSCRIPTION */
+
+document.getElementById("formInscription")
+.addEventListener("submit",async function(e){
+
+    e.preventDefault();
+
+    const nom = document.getElementById("nom").value.trim();
+    const pays = document.getElementById("pays").value.trim();
+    const ville = document.getElementById("ville").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const whatsapp = document.getElementById("whatsapp").value.trim();
+    const langue = document.getElementById("langue").value;
+    const password = document.getElementById("password").value;
+    const confirmation = document.getElementById("confirmation").value;
+
+    const message = document.getElementById("message");
+    const bouton = document.getElementById("bouton");
+
+    if(password !== confirmation){
+        message.textContent = "Les mots de passe ne correspondent pas.";
+        message.style.color = "red";
+        return;
+    }
+
+    if(password.length < 6){
+        message.textContent = "Le mot de passe doit contenir au moins 6 caractères.";
+        message.style.color = "red";
+        return;
+    }
+
+    bouton.disabled = true;
+    bouton.textContent = "Inscription en cours...";
+    message.textContent = "";
+
+    const {data,error} = await client.auth.signUp({
+
+        email:email,
+        password:password,
+
+        options:{
+            emailRedirectTo:window.location.href.replace(
+                "inscription.html",
+                "connexion.html"
+            ),
+
+            data:{
+                full_name:nom,
+                country:pays,
+                city:ville,
+                whatsapp:whatsapp,
+                preferred_language:langue
+            }
+        }
+
+    });
+
+    bouton.disabled = false;
+    bouton.textContent = "Créer mon compte";
+
+    if(error){
+        message.textContent = "Erreur : " + error.message;
+        message.style.color = "red";
+        return;
+    }
+
+    message.style.color = "green";
+
+    message.textContent =
+    "Inscription enregistrée ! Consulte ta boîte e-mail pour confirmer ton adresse avant de te connecter.";
+
+    document.getElementById("formInscription").reset();
+
+});
+
+</script>
+
+</body>
+</html>

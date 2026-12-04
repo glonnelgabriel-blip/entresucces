@@ -1,0 +1,19 @@
+{
+"name": "ENTRESUCCES",
+"short_name": "ENTRESUCCES",
+"description": "Grandir ensemble avant d'entreprendre.",
+"start_url": "./index.html",
+"scope": "./",
+"display": "standalone",
+"orientation": "portrait",
+"background_color": "#101d38",
+"theme_color": "#101d38",
+"icons": [
+{
+"src": "./icon.png",
+"sizes": "512x512",
+"type": "image/png",
+"purpose": "any"
+}
+]
+}

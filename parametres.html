@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paramètres — ENTRESUCCES</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --bleu: #10264a;
+    --or: #d4af37;
+    --fond: #f4f6fa;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--fond);
+    color: #222;
+}
+
+header {
+    background: var(--bleu);
+    color: white;
+    padding: 25px 15px;
+    text-align: center;
+    border-bottom: 4px solid var(--or);
+}
+
+.container {
+    max-width: 900px;
+    margin: 25px auto;
+    padding: 15px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px #00000010;
+}
+
+h2 {
+    color: var(--bleu);
+    border-bottom: 2px solid var(--or);
+    padding-bottom: 10px;
+    font-size: 19px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin: 17px 0 7px;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 15px;
+    background: white;
+}
+
+textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+input[type="color"] {
+    height: 48px;
+    padding: 4px;
+}
+
+.logo-preview {
+    display: block;
+    max-width: 180px;
+    max-height: 150px;
+    object-fit: contain;
+    margin: 15px auto;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 8px;
+}
+
+button {
+    border: none;
+    border-radius: 7px;
+    padding: 13px 18px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.save-btn {
+    width: 100%;
+    background: var(--bleu);
+    color: white;
+    margin-top: 15px;
+}
+
+.save-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.back-btn {
+    display: inline-block;
+    background: var(--or);
+    color: #17243a;
+    text-decoration: none;
+    padding: 12px 16px;
+    border-radius: 7px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.status {
+    display: none;
+    padding: 12px;
+    border-radius: 7px;
+    margin-bottom: 15px;
+}
+
+.success {
+    display: block;
+    background: #d8f5df;
+    color: #17652a;
+}
+
+.error {
+    display: block;
+    background: #ffe0e0;
+    color: #a00000;
+}
+
+.info {
+    background: #e7efff;
+    color: #173b72;
+    padding: 12px;
+    border-radius: 7px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+footer {
+    text-align: center;
+    background: var(--bleu);
+    color: white;
+    padding: 20px;
+    margin-top: 30px;
+    border-top: 4px solid var(--or);
+}
+
+@media(max-width:600px) {
+    .container {
+        padding: 10px;
+    }
+
+    .card {
+        padding: 16px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>ENTRESUCCES</h1>
+    <p>Paramètres généraux du site</p>
+</header>
+
+<div class="container">
+
+<a href="admin.html" class="back-btn">
+    ← Retour à l'administration
+</a>
+
+<div id="message" class="status"></div>
+
+<div class="info">
+    ⚙️ Administration générale de la communauté ENTRESUCCES.
+    Les modifications seront enregistrées dans Supabase.
+</div>
+
+<div class="card">
+
+<h2>🏷️ 1. Identité du site</h2>
+
+<label>Nom du site</label>
+<input id="site_name" type="text">
+
+<label>Slogan</label>
+<input id="slogan" type="text">
+
+<label>Logo du site</label>
+
+<input
+    type="file"
+    id="logo_file"
+    accept="image/jpeg,image/png,image/webp"
+>
+
+<img
+    id="logoPreview"
+    class="logo-preview"
+    style="display:none"
+    alt="Aperçu du logo"
+>
+
+<p class="info">
+    Formats acceptés : JPG, PNG et WebP.
+    Taille maximale : 5 Mo.
+</p>
+
+</div>
+
+<div class="card">
+
+<h2>📝 2. Présentation de la communauté</h2>
+
+<label>Description générale</label>
+<textarea id="description"></textarea>
+
+<label>Texte de bienvenue</label>
+<textarea id="welcome_text"></textarea>
+
+<label>Notre vision</label>
+<textarea id="vision"></textarea>
+
+<label>Notre mission</label>
+<textarea id="mission"></textarea>
+
+</div>
+
+<div class="card">
+
+<h2>📞 3. Informations de contact</h2>
+
+<label>Adresse email</label>
+<input id="email" type="email">
+
+<label>Numéro WhatsApp</label>
+<input id="whatsapp" type="text">
+
+<label>Lien Facebook</label>
+<input id="facebook" type="url">
+
+<label>Lien Instagram</label>
+<input id="instagram" type="url">
+
+</div>
+
+<div class="card">
+
+<h2>🎨 4. Apparence du site</h2>
+
+<label>Couleur principale</label>
+<input type="color" id="primary_color" value="#10264a">
+
+<label>Couleur secondaire</label>
+<input type="color" id="secondary_color" value="#d4af37">
+
+<label>Couleur de fond</label>
+<input type="color" id="background_color" value="#f4f6fa">
+
+</div>
+
+<div class="card">
+
+<h2>🌍 5. Langues du site</h2>
+
+<label>Langue principale</label>
+
+<select id="main_language">
+    <option value="fr">Français</option>
+    <option value="en">English</option>
+</select>
+
+<label>Langue secondaire</label>
+
+<select id="secondary_language">
+    <option value="en">English</option>
+    <option value="fr">Français</option>
+</select>
+
+</div>
+
+<div class="card">
+
+<h2>💾 6. Enregistrement</h2>
+
+<p>
+    Vérifie les informations avant de les enregistrer.
+</p>
+
+<button
+    class="save-btn"
+    id="saveButton"
+    onclick="enregistrerParametres()"
+>
+    💾 Enregistrer les modifications
+</button>
+
+</div>
+
+</div>
+
+<footer>
+    <p>ENTRESUCCES</p>
+    <p>Grandir ensemble avant d'entreprendre.</p>
+</footer><script>
+
+const SUPABASE_URL =
+"https://eqorqrlulfomtbysprqm.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_pKZjoNv7KRpchSoQ-hy9hQ_aAeMOOT0";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let parametresActuels = {};
+let logoActuel = null;
+let nouvelApercu = null;
+
+const bouton = document.getElementById("saveButton");
+const champLogo = document.getElementById("logo_file");
+const apercu = document.getElementById("logoPreview");
+
+
+/* AFFICHAGE DES MESSAGES */
+
+function message(texte, type) {
+
+    const zone = document.getElementById("message");
+
+    zone.textContent = texte;
+    zone.className = "status " + type;
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+
+/* VERIFICATION DE L'ADMINISTRATEUR */
+
+async function verifierAdmin() {
+
+    const { data, error } =
+        await supabaseClient.auth.getUser();
+
+    if (error || !data.user) {
+
+        alert("Veuillez vous connecter.");
+
+        location.href = "connexion.html";
+
+        return false;
+    }
+
+    const user = data.user;
+
+    const { data: profils, error: profilError } =
+        await supabaseClient
+        .from("profiles")
+        .select("role")
+        .eq("id", user.id)
+        .limit(1);
+
+    if (profilError) {
+
+        message(
+            "Erreur de vérification : " + profilError.message,
+            "error"
+        );
+
+        return false;
+    }
+
+    if (
+        !profils ||
+        profils.length === 0 ||
+        profils[0].role !== "admin"
+    ) {
+
+        alert("Accès réservé aux administrateurs.");
+
+        location.href = "dashboard.html";
+
+        return false;
+    }
+
+    return true;
+}
+
+
+/* REMPLIR LES CHAMPS */
+
+function remplir(id, valeur) {
+
+    const champ = document.getElementById(id);
+
+    if (champ) {
+        champ.value = valeur || "";
+    }
+}
+
+
+/* AFFICHER LE LOGO */
+
+function afficherLogo(url) {
+
+    if (url) {
+
+        apercu.src = url;
+        apercu.style.display = "block";
+
+    } else {
+
+        apercu.removeAttribute("src");
+        apercu.style.display = "none";
+    }
+}
+
+
+/* CHARGER LES PARAMETRES */
+
+async function chargerParametres() {
+
+    const { data: lignes, error } =
+        await supabaseClient
+        .from("site_settings")
+        .select("settings")
+        .eq("id", 1)
+        .limit(1);
+
+    if (error) {
+
+        message(
+            "Erreur de chargement : " + error.message,
+            "error"
+        );
+
+        return;
+    }
+
+    if (!lignes || lignes.length === 0) {
+
+        message(
+            "Aucun paramètre trouvé dans Supabase.",
+            "error"
+        );
+
+        return;
+    }
+
+    parametresActuels = lignes[0].settings || {};
+
+    logoActuel = parametresActuels.logo_url || null;
+
+    remplir("site_name", parametresActuels.site_name);
+    remplir("slogan", parametresActuels.slogan);
+
+    remplir("description", parametresActuels.description);
+    remplir("welcome_text", parametresActuels.welcome_text);
+    remplir("vision", parametresActuels.vision);
+    remplir("mission", parametresActuels.mission);
+
+    remplir("email", parametresActuels.email);
+    remplir("whatsapp", parametresActuels.whatsapp);
+    remplir("facebook", parametresActuels.facebook);
+    remplir("instagram", parametresActuels.instagram);
+
+    remplir(
+        "primary_color",
+        parametresActuels.primary_color || "#10264a"
+    );
+
+    remplir(
+        "secondary_color",
+        parametresActuels.secondary_color || "#d4af37"
+    );
+
+    remplir(
+        "background_color",
+        parametresActuels.background_color || "#f4f6fa"
+    );
+
+    remplir(
+        "main_language",
+        parametresActuels.main_language || "fr"
+    );
+
+    remplir(
+        "secondary_language",
+        parametresActuels.secondary_language || "en"
+    );
+
+    afficherLogo(logoActuel);
+
+    message(
+        "Paramètres chargés correctement !",
+        "success"
+    );
+}
+
+
+/* APERCU DU NOUVEAU LOGO */
+
+champLogo.addEventListener("change", function() {
+
+    const fichier = this.files[0];
+
+    if (!fichier) return;
+
+    const types = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    if (!types.includes(fichier.type)) {
+
+        message(
+            "Format non accepté. Choisis JPG, PNG ou WebP.",
+            "error"
+        );
+
+        this.value = "";
+
+        return;
+    }
+
+    if (fichier.size > 5 * 1024 * 1024) {
+
+        message(
+            "La taille maximale du logo est de 5 Mo.",
+            "error"
+        );
+
+        this.value = "";
+
+        return;
+    }
+
+    if (nouvelApercu) {
+
+        URL.revokeObjectURL(nouvelApercu);
+    }
+
+    nouvelApercu = URL.createObjectURL(fichier);
+
+    afficherLogo(nouvelApercu);
+
+});
+
+
+/* TELECHARGER LE LOGO DANS SUPABASE */
+
+async function televerserLogo(userId) {
+
+    const fichier = champLogo.files[0];
+
+    if (!fichier) {
+        return logoActuel;
+    }
+
+    const extension =
+        fichier.name.split(".").pop().toLowerCase();
+
+    const chemin =
+        userId + "/logo-" + Date.now() + "." + extension;
+
+    const { error: uploadError } =
+        await supabaseClient
+        .storage
+        .from("site-assets")
+        .upload(chemin, fichier, {
+            contentType: fichier.type,
+            upsert: false
+        });
+
+    if (uploadError) {
+        throw uploadError;
+    }
+
+    const { data } =
+        supabaseClient
+        .storage
+        .from("site-assets")
+        .getPublicUrl(chemin);
+
+    return data.publicUrl;
+}
+
+
+/* SUPPRIMER UN ANCIEN LOGO */
+
+async function supprimerAncienLogo(url) {
+
+    if (!url) return;
+
+    try {
+
+        const marqueur =
+            "/storage/v1/object/public/site-assets/";
+
+        const position = url.indexOf(marqueur);
+
+        if (position === -1) return;
+
+        const chemin = decodeURIComponent(
+            url.substring(position + marqueur.length)
+            .split("?")[0]
+        );
+
+        await supabaseClient
+        .storage
+        .from("site-assets")
+        .remove([chemin]);
+
+    } catch (e) {
+
+        console.log(
+            "Ancien logo non supprimé :",
+            e.message
+        );
+    }
+}
+
+
+/* ENREGISTRER LES PARAMETRES */
+
+async function enregistrerParametres() {
+
+    bouton.disabled = true;
+
+    bouton.textContent =
+        "Enregistrement en cours...";
+
+    let nouveauLogo = logoActuel;
+    let ancienLogo = logoActuel;
+
+    try {
+
+        const { data, error: userError } =
+            await supabaseClient.auth.getUser();
+
+        if (userError || !data.user) {
+
+            throw new Error(
+                "Session expirée. Reconnecte-toi."
+            );
+        }
+
+        const user = data.user;
+
+        const nom =
+            document.getElementById("site_name")
+            .value.trim();
+
+        if (!nom) {
+
+            throw new Error(
+                "Le nom du site est obligatoire."
+            );
+        }
+
+        /* Vérifier à nouveau les droits administrateur */
+
+        const autorise = await verifierAdmin();
+
+        if (!autorise) {
+
+            throw new Error(
+                "Cette opération est réservée à l'administrateur."
+            );
+        }
+
+        /* Téléverser le nouveau logo */
+
+        nouveauLogo = await televerserLogo(user.id);
+
+        /* Préparer les nouvelles informations */
+
+        const nouveauxParametres = {
+
+            ...parametresActuels,
+
+            site_name: nom,
+
+            slogan:
+                document.getElementById("slogan")
+                .value.trim(),
+
+            logo_url: nouveauLogo,
+
+            description:
+                document.getElementById("description")
+                .value.trim(),
+
+            welcome_text:
+                document.getElementById("welcome_text")
+                .value.trim(),
+
+            vision:
+                document.getElementById("vision")
+                .value.trim(),
+
+            mission:
+                document.getElementById("mission")
+                .value.trim(),
+
+            email:
+                document.getElementById("email")
+                .value.trim(),
+
+            whatsapp:
+                document.getElementById("whatsapp")
+                .value.trim(),
+
+            facebook:
+                document.getElementById("facebook")
+                .value.trim(),
+
+            instagram:
+                document.getElementById("instagram")
+                .value.trim(),
+
+            primary_color:
+                document.getElementById("primary_color")
+                .value,
+
+            secondary_color:
+                document.getElementById("secondary_color")
+                .value,
+
+            background_color:
+                document.getElementById("background_color")
+                .value,
+
+            main_language:
+                document.getElementById("main_language")
+                .value,
+
+            secondary_language:
+                document.getElementById("secondary_language")
+                .value
+        };
+
+
+        /* ENREGISTRER DANS SUPABASE */
+
+        const { data: resultat, error } =
+            await supabaseClient
+            .from("site_settings")
+            .update({
+                settings: nouveauxParametres,
+                updated_at: new Date().toISOString()
+            })
+            .eq("id", 1)
+            .select("id");
+
+        if (error) {
+            throw error;
+        }
+
+        if (!resultat || resultat.length === 0) {
+
+            throw new Error(
+                "Aucune modification enregistrée. Vérifie les autorisations Supabase."
+            );
+        }
+
+
+        /* ACTUALISER LES DONNEES */
+
+        parametresActuels = nouveauxParametres;
+
+        logoActuel = nouveauLogo;
+
+        champLogo.value = "";
+
+        if (nouvelApercu) {
+
+            URL.revokeObjectURL(nouvelApercu);
+
+            nouvelApercu = null;
+        }
+
+        afficherLogo(logoActuel);
+
+
+        /* SUPPRIMER L'ANCIEN LOGO SI NECESSAIRE */
+
+        if (
+            ancienLogo &&
+            ancienLogo !== nouveauLogo
+        ) {
+
+            await supprimerAncienLogo(ancienLogo);
+        }
+
+        message(
+            "Paramètres enregistrés avec succès !",
+            "success"
+        );
+
+    } catch (erreur) {
+
+        if (
+            nouveauLogo &&
+            nouveauLogo !== ancienLogo
+        ) {
+
+            await supprimerAncienLogo(nouveauLogo);
+        }
+
+        message(
+            "Erreur : " + erreur.message,
+            "error"
+        );
+
+    } finally {
+
+        bouton.disabled = false;
+
+        bouton.textContent =
+            "💾 Enregistrer les modifications";
+    }
+}
+
+
+/* INITIALISATION DE LA PAGE */
+
+async function initialiserPage() {
+
+    try {
+
+        const autorise = await verifierAdmin();
+
+        if (!autorise) return;
+
+        await chargerParametres();
+
+    } catch (erreur) {
+
+        message(
+            "Erreur d'initialisation : " + erreur.message,
+            "error"
+        );
+    }
+}
+
+initialiserPage();
+
+</script>
+
+</body>
+</html>

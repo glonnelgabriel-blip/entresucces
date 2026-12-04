@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101d35">
+
+<title>Centre de notifications | ENTRESUCCES</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f6fb;
+    color: #18243a;
+}
+
+header {
+    background: #101d35;
+    color: white;
+    padding: 22px 16px;
+}
+
+header h1 {
+    margin: 0 0 8px;
+    font-size: 23px;
+}
+
+header p {
+    margin: 0;
+    color: #cbd5e1;
+}
+
+.container {
+    width: 100%;
+    max-width: 850px;
+    margin: 25px auto;
+    padding: 0 15px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.06);
+}
+
+h2 {
+    font-size: 19px;
+    margin-top: 0;
+}
+
+label {
+    display: block;
+    margin: 15px 0 7px;
+    font-weight: bold;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #d5dce7;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+}
+
+textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+button {
+    border: none;
+    padding: 13px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.primary {
+    background: #1464d2;
+    color: white;
+    width: 100%;
+    margin-top: 18px;
+}
+
+.secondary {
+    background: #e8eef7;
+    color: #18304e;
+    margin-bottom: 15px;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.message {
+    padding: 13px;
+    border-radius: 8px;
+    margin-top: 15px;
+    display: none;
+    line-height: 1.5;
+}
+
+.success {
+    display: block;
+    background: #e2f8eb;
+    color: #126b37;
+}
+
+.error {
+    display: block;
+    background: #ffe8e8;
+    color: #a51f1f;
+}
+
+.notification-item {
+    border: 1px solid #e2e8f0;
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 12px;
+}
+
+.notification-item h3 {
+    margin: 0 0 8px;
+    font-size: 17px;
+}
+
+.notification-item p {
+    color: #526078;
+    line-height: 1.5;
+}
+
+.date {
+    font-size: 12px;
+    color: #8490a3;
+}
+
+.badge {
+    display: inline-block;
+    padding: 5px 9px;
+    background: #e2f8eb;
+    color: #126b37;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #758198;
+    font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🔔 Centre de notifications</h1>
+    <p>ENTRESUCCES — Grandir ensemble avant d'entreprendre.</p>
+</header>
+
+<div class="container">
+
+    <button class="secondary" onclick="retourAdministration()">
+        ← Retour à l'administration
+    </button>
+
+    <div class="card">
+
+        <h2>📢 Publier une annonce</h2>
+
+        <p>
+            Rédige une annonce pour informer les membres
+            de la communauté ENTRESUCCES.
+        </p>
+
+        <label for="titre">Titre de l'annonce</label>
+
+        <input
+            type="text"
+            id="titre"
+            placeholder="Exemple : Nouvelle formation disponible"
+            maxlength="100"
+        >
+
+        <label for="message">Contenu de l'annonce</label>
+
+        <textarea
+            id="message"
+            placeholder="Écris ton annonce ici..."
+            maxlength="2000"
+        ></textarea>
+
+        <label for="type">Catégorie</label>
+
+        <select id="type">
+            <option value="information">Information</option>
+            <option value="formation">Formation</option>
+            <option value="livre">Livre</option>
+            <option value="evenement">Événement</option>
+            <option value="entrepreneuriat">Entrepreneuriat</option>
+            <option value="important">Annonce importante</option>
+        </select>
+
+        <label for="lien">Page à ouvrir après le clic</label>
+
+        <input
+            type="text"
+            id="lien"
+            value="./index.html"
+            placeholder="./index.html"
+        >
+
+        <button
+            class="primary"
+            id="publierBtn"
+            onclick="publierNotification()"
+        >
+            📤 Publier et envoyer la notification
+        </button>
+
+        <div id="resultat" class="message"></div>
+
+    </div>
+
+
+    <div class="card">
+
+        <h2>📚 Historique des annonces</h2>
+
+        <button class="secondary" onclick="chargerNotifications()">
+            🔄 Actualiser l'historique
+        </button>
+
+        <div id="historique">
+            Chargement des annonces...
+        </div>
+
+    </div>
+
+</div>
+
+<footer>
+    <strong>ENTRESUCCES</strong><br>
+    Grandir ensemble avant d'entreprendre.<br>
+    entresucces@gmail.com
+</footer>
+
+
+<script>
+
+// ======================================
+// CONFIGURATION SUPABASE
+// ======================================
+
+const SUPABASE_URL =
+"https://eqorqrlulfomtbysprqm.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_pKZjoNv7KRpchSoQ-hy9hQ_aAeMOOT0";
+
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let utilisateurConnecte = null;
+
+
+// ======================================
+// AFFICHER UN MESSAGE
+// ======================================
+
+function afficherMessage(texte, type) {
+
+    const resultat = document.getElementById("resultat");
+
+    resultat.textContent = texte;
+
+    resultat.className = "message " + type;
+
+}
+
+
+// ======================================
+// VÉRIFICATION ADMINISTRATEUR
+// ======================================
+
+async function verifierAdmin() {
+
+    const { data, error } = await client.auth.getUser();
+
+    if (error || !data.user) {
+
+        alert("Veuillez vous connecter à votre compte administrateur.");
+
+        window.location.href = "./admin.html";
+
+        return false;
+
+    }
+
+    utilisateurConnecte = data.user;
+
+    const { data: profil, error: profilError } =
+        await client
+            .from("profiles")
+            .select("role")
+            .eq("id", utilisateurConnecte.id)
+            .single();
+
+    if (
+        profilError ||
+        !profil ||
+        !["admin", "super_admin"].includes(profil.role)
+    ) {
+
+        alert("Accès réservé aux administrateurs.");
+
+        window.location.href = "./index.html";
+
+        return false;
+
+    }
+
+    return true;
+
+}
+
+
+// ======================================
+// PUBLIER ET ENVOYER UNE NOTIFICATION
+// ======================================
+
+async function publierNotification() {
+
+    const bouton = document.getElementById("publierBtn");
+
+    const titre = document.getElementById("titre").value.trim();
+
+    const message = document.getElementById("message").value.trim();
+
+    const type = document.getElementById("type").value;
+
+    const lienSaisi = document.getElementById("lien").value.trim();
+
+    if (!titre || !message) {
+
+        afficherMessage(
+            "Veuillez remplir le titre et le contenu de l'annonce.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    let targetUrl;
+
+    try {
+
+        targetUrl = new URL(
+            lienSaisi || "./index.html",
+            window.location.href
+        ).href;
+
+        if (!["http:", "https:"].includes(new URL(targetUrl).protocol)) {
+            throw new Error("Lien invalide.");
+        }
+
+    } catch (error) {
+
+        afficherMessage("Le lien de destination est invalide.", "error");
+
+        return;
+
+    }
+
+    bouton.disabled = true;
+
+    bouton.textContent = "Publication en cours...";
+
+    afficherMessage("Enregistrement de l'annonce...", "success");
+
+
+    try {
+
+        // Enregistrement dans Supabase
+
+        const { data: annonce, error: erreurInsertion } =
+            await client
+                .from("notifications")
+                .insert({
+
+                    title: titre,
+
+                    message: message,
+
+                    type: type,
+
+                    target_url: targetUrl,
+
+                    is_published: true,
+
+                    created_by: utilisateurConnecte.id
+
+                })
+                .select()
+                .single();
+
+
+        if (erreurInsertion) {
+
+            throw new Error(
+                "Erreur d'enregistrement : " +
+                erreurInsertion.message
+            );
+
+        }
+
+
+        afficherMessage(
+            "Annonce enregistrée. Envoi des notifications en cours...",
+            "success"
+        );
+
+
+        // Envoi des notifications Push
+
+        const { data, error: erreurPush } =
+            await client.functions.invoke(
+                "send-web-push",
+                {
+
+                    body: {
+
+                        title: titre,
+
+                        message: message,
+
+                        target_url: targetUrl
+
+                    }
+
+                }
+            );
+
+
+        if (erreurPush) {
+
+            afficherMessage(
+                "⚠️ L'annonce a été enregistrée, mais l'envoi Push a échoué : " +
+                erreurPush.message,
+                "error"
+            );
+
+        } else {
+
+            const envoyees = data?.sent ?? 0;
+
+            const echecs = data?.failed ?? 0;
+
+            afficherMessage(
+                "✅ Annonce publiée avec succès ! Notifications envoyées : " +
+                envoyees +
+                ". Échecs : " +
+                echecs +
+                ".",
+                "success"
+            );
+
+        }
+
+
+        // Vider le formulaire
+
+        document.getElementById("titre").value = "";
+
+        document.getElementById("message").value = "";
+
+        document.getElementById("type").value = "information";
+
+        document.getElementById("lien").value = "./index.html";
+
+
+        // Actualiser l'historique
+
+        await chargerNotifications();
+
+    } catch (error) {
+
+        afficherMessage(
+            "❌ " + error.message,
+            "error"
+        );
+
+    } finally {
+
+        bouton.disabled = false;
+
+        bouton.textContent =
+            "📤 Publier et envoyer la notification";
+
+    }
+
+}
+
+
+// ======================================
+// CHARGER L'HISTORIQUE
+// ======================================
+
+async function chargerNotifications() {
+
+    const historique = document.getElementById("historique");
+
+    historique.textContent = "Chargement...";
+
+
+    const { data, error } = await client
+
+        .from("notifications")
+
+        .select("*")
+
+        .order("created_at", { ascending: false })
+
+        .limit(50);
+
+
+    if (error) {
+
+        historique.textContent =
+            "Impossible de charger l'historique : " + error.message;
+
+        return;
+
+    }
+
+
+    if (!data || data.length === 0) {
+
+        historique.textContent = "Aucune annonce publiée pour le moment.";
+
+        return;
+
+    }
+
+
+    historique.innerHTML = "";
+
+
+    data.forEach(notification => {
+
+        const article = document.createElement("div");
+
+        article.className = "notification-item";
+
+
+        const titre = document.createElement("h3");
+
+        titre.textContent = notification.title;
+
+
+        const contenu = document.createElement("p");
+
+        contenu.textContent = notification.message;
+
+
+        const categorie = document.createElement("span");
+
+        categorie.className = "badge";
+
+        categorie.textContent = notification.type || "Information";
+
+
+        const date = document.createElement("div");
+
+        date.className = "date";
+
+        date.textContent = notification.created_at
+            ? new Date(notification.created_at).toLocaleString("fr-FR")
+            : "";
+
+
+        article.appendChild(titre);
+
+        article.appendChild(contenu);
+
+        article.appendChild(categorie);
+
+        article.appendChild(date);
+
+
+        historique.appendChild(article);
+
+    });
+
+}
+
+
+// ======================================
+// RETOUR À L'ADMINISTRATION
+// ======================================
+
+function retourAdministration() {
+
+    window.location.href = "./admin.html";
+
+}
+
+
+// ======================================
+// DÉMARRAGE
+// ======================================
+
+async function demarrer() {
+
+    const autorise = await verifierAdmin();
+
+    if (!autorise) return;
+
+    await chargerNotifications();
+
+}
+
+demarrer();
+
+</script>
+
+</body>
+</html>

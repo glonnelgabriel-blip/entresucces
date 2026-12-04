@@ -1,0 +1,947 @@
+<!DOCTYPE html><html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101d38">
+<title>Bibliothèque | ENTRESUCCES</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f3f5f9;
+    color:#17233d;
+}
+
+header{
+    background:#101d38;
+    color:white;
+    text-align:center;
+    padding:30px 15px;
+}
+
+header h1{
+    color:#e5b84b;
+    margin:0;
+    font-size:28px;
+}
+
+header p{margin:10px 0 0}
+
+nav{
+    background:#172947;
+    padding:12px;
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:10px;
+}
+
+nav a{
+    color:white;
+    text-decoration:none;
+    padding:9px 12px;
+    border-radius:6px;
+    font-size:14px;
+}
+
+nav a:hover{background:#314568}
+
+.container{
+    max-width:1050px;
+    margin:25px auto;
+    padding:15px;
+}
+
+.intro,.search-box,.book,.library-info,
+.history-section{
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    margin-bottom:18px;
+    box-shadow:0 3px 12px #00000010;
+}
+
+h2{color:#14213d}
+
+input,select{
+    width:100%;
+    padding:14px;
+    border:1px solid #ccd2dc;
+    border-radius:7px;
+    margin-top:10px;
+    font-size:15px;
+    background:white;
+}
+
+button{
+    border:0;
+    cursor:pointer;
+    padding:12px 17px;
+    border-radius:7px;
+    font-size:14px;
+    font-weight:bold;
+}
+
+button:disabled{
+    opacity:.6;
+    cursor:not-allowed;
+}
+
+.refresh{
+    background:#14213d;
+    color:white;
+    margin-top:12px;
+}
+
+.book-list{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:18px;
+}
+
+.book{
+    border:1px solid #e1e5ec;
+    margin-bottom:0;
+    display:flex;
+    flex-direction:column;
+}
+
+.book h3{
+    color:#14213d;
+    margin-top:0;
+    line-height:1.4;
+}
+
+.category{
+    display:inline-block;
+    background:#fff1c9;
+    color:#795600;
+    padding:6px 10px;
+    border-radius:20px;
+    font-size:13px;
+    margin:8px 0;
+    width:max-content;
+}
+
+.book-description{
+    line-height:1.6;
+    flex-grow:1;
+}
+
+.pdf{
+    display:block;
+    background:#14213d;
+    color:white;
+    padding:12px 16px;
+    border-radius:7px;
+    text-decoration:none;
+    text-align:center;
+    margin-top:12px;
+}
+
+.pdf:hover{background:#263d65}
+
+.download{
+    display:block;
+    width:100%;
+    background:#d9a82e;
+    color:#101d38;
+    padding:13px 16px;
+    border-radius:7px;
+    text-align:center;
+    margin-top:10px;
+}
+
+.download:hover{background:#edbd43}
+
+.status{
+    text-align:center;
+    padding:25px;
+    background:white;
+    border-radius:10px;
+    grid-column:1/-1;
+    line-height:1.6;
+}
+
+.library-info{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+}
+
+.count{
+    font-weight:bold;
+    color:#14213d;
+}
+
+#downloadStatus{
+    display:none;
+    padding:13px;
+    margin-top:15px;
+    border-radius:7px;
+    line-height:1.6;
+    overflow-wrap:anywhere;
+}
+
+.history-section{
+    margin-top:30px;
+}
+
+.history-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+}
+
+.history-header h2{margin:0}
+
+.clear-history{
+    background:#ffe5e5;
+    color:#a51f1f;
+}
+
+.history-list{
+    display:grid;
+    gap:12px;
+    margin-top:18px;
+}
+
+.history-item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    padding:15px;
+    border:1px solid #e1e5ec;
+    border-radius:9px;
+    flex-wrap:wrap;
+}
+
+.history-details{
+    flex:1;
+    min-width:180px;
+}
+
+.history-details strong{
+    display:block;
+    color:#14213d;
+    margin-bottom:7px;
+}
+
+.history-details small{
+    color:#667085;
+    line-height:1.5;
+}
+
+.history-open{
+    background:#14213d;
+    color:white;
+}
+
+.history-empty{
+    text-align:center;
+    padding:25px;
+    color:#667085;
+    background:#f7f8fa;
+    border-radius:8px;
+    line-height:1.6;
+}
+
+footer{
+    background:#101d38;
+    color:white;
+    text-align:center;
+    padding:25px;
+    margin-top:35px;
+    line-height:1.8;
+}
+
+@media(max-width:600px){
+    header h1{font-size:23px}
+    .container{padding:10px}
+    .book-list{grid-template-columns:1fr}
+    .history-item{align-items:flex-start}
+}
+</style></head><body><header>
+    <h1>ENTRESUCCES</h1>
+    <p>📚 Notre bibliothèque numérique</p>
+    <p>Grandir ensemble avant d'entreprendre.</p>
+</header><nav>
+    <a href="index.html">Accueil</a>
+    <a href="dashboard.html">Mon espace</a>
+    <a href="communaute.html">Communauté</a>
+    <a href="formations.html">Formations</a>
+    <a href="messagerie.html">Messagerie</a>
+</nav><div class="container"><div class="intro">
+    <h2>Bienvenue dans notre bibliothèque !</h2>
+    <p>
+        Découvre des livres et des ressources pour développer
+        tes connaissances, ton état d'esprit et tes compétences.
+    </p>
+</div>
+
+<div class="search-box">
+    <h2>🔎 Rechercher un livre</h2>
+
+    <input
+        type="search"
+        id="search"
+        placeholder="Titre du livre ou nom de l'auteur..."
+    >
+
+    <select id="category">
+        <option value="">Toutes les catégories</option>
+        <option value="Entrepreneuriat">Entrepreneuriat</option>
+        <option value="Finance">Finance</option>
+        <option value="Leadership">Leadership</option>
+        <option value="Développement personnel">Développement personnel</option>
+        <option value="Éducation">Éducation</option>
+        <option value="Autre">Autre</option>
+    </select>
+
+    <button class="refresh" id="refreshButton">
+        🔄 Actualiser la bibliothèque
+    </button>
+
+    <div id="downloadStatus"></div>
+</div>
+
+<div class="library-info">
+    <h2>📖 Livres disponibles</h2>
+    <span class="count" id="bookCount">Chargement...</span>
+</div>
+
+<div id="bookList" class="book-list">
+    <div class="status">Chargement des livres...</div>
+</div>
+
+<!-- HISTORIQUE DE LECTURE -->
+
+<section class="history-section" id="historySection">
+
+    <div class="history-header">
+        <h2>📚 Mon historique de lecture</h2>
+
+        <button
+            class="clear-history"
+            id="clearHistoryButton"
+            type="button"
+        >
+            🗑️ Effacer l'historique
+        </button>
+    </div>
+
+    <p>
+        Retrouve ici les livres que tu as déjà consultés.
+    </p>
+
+    <div id="historyList" class="history-list">
+        <div class="history-empty">
+            Ton historique apparaîtra ici après ta première consultation.
+        </div>
+    </div>
+
+</section>
+
+</div><footer>
+    <strong>ENTRESUCCES</strong><br>
+    Grandir ensemble avant d'entreprendre.<br>
+    Contact : entresucces@gmail.com<br>
+    WhatsApp : +243 975 700 080<br>
+    © 2026 ENTRESUCCES — Tous droits réservés.
+</footer><script>
+
+const SUPABASE_URL =
+"https://eqorqrlulfomtbysprqm.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_pKZjoNv7KRpchSoQ-hy9hQ_aAeMOOT0";
+
+const client = supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let allBooks = [];
+let historyStorageKey = "entresucces_reading_history_guest";
+
+const bookList = document.getElementById("bookList");
+const bookCount = document.getElementById("bookCount");
+const searchInput = document.getElementById("search");
+const categoryInput = document.getElementById("category");
+const downloadStatus = document.getElementById("downloadStatus");
+const historyList = document.getElementById("historyList");
+
+
+/* INITIALISER L'IDENTIFIANT DE L'HISTORIQUE */
+
+async function initializeHistory(){
+
+    try{
+
+        const {data,error} = await client.auth.getSession();
+
+        if(error) throw error;
+
+        const user = data.session?.user;
+
+        if(user){
+
+            historyStorageKey =
+                "entresucces_reading_history_" + user.id;
+
+        }else{
+
+            historyStorageKey =
+                "entresucces_reading_history_guest";
+
+        }
+
+    }catch(error){
+
+        console.error("Erreur session :",error);
+
+    }
+
+    displayHistory();
+
+}
+
+
+/* RÉCUPÉRER L'HISTORIQUE */
+
+function getReadingHistory(){
+
+    try{
+
+        const saved = localStorage.getItem(historyStorageKey);
+
+        return saved ? JSON.parse(saved) : [];
+
+    }catch(error){
+
+        console.error("Erreur historique :",error);
+
+        return [];
+
+    }
+
+}
+
+
+/* ENREGISTRER UN LIVRE CONSULTÉ */
+
+function saveReadingHistory(book){
+
+    try{
+
+        let history = getReadingHistory();
+
+        const bookId = String(book.id);
+
+        history = history.filter(item =>
+            String(item.id) !== bookId
+        );
+
+        history.unshift({
+
+            id: book.id,
+
+            title: book.title || "Sans titre",
+
+            author: book.author || "Auteur non renseigné",
+
+            category: book.category || "Autre",
+
+            file_url: book.file_url || "",
+
+            consulted_at: new Date().toISOString()
+
+        });
+
+        // Conserver uniquement les 50 dernières consultations.
+
+        history = history.slice(0,50);
+
+        localStorage.setItem(
+            historyStorageKey,
+            JSON.stringify(history)
+        );
+
+        displayHistory();
+
+    }catch(error){
+
+        console.error("Erreur sauvegarde historique :",error);
+
+        alert("Impossible d'enregistrer cet historique sur ton téléphone.");
+
+    }
+
+}
+
+
+/* AFFICHER L'HISTORIQUE */
+
+function displayHistory(){
+
+    const history = getReadingHistory();
+
+    historyList.innerHTML = "";
+
+    if(history.length === 0){
+
+        const empty = document.createElement("div");
+
+        empty.className = "history-empty";
+
+        empty.textContent =
+            "Tu n'as pas encore consulté de livre. Ton historique apparaîtra ici.";
+
+        historyList.appendChild(empty);
+
+        return;
+
+    }
+
+    history.forEach(item=>{
+
+        const row = document.createElement("div");
+
+        row.className = "history-item";
+
+        const details = document.createElement("div");
+
+        details.className = "history-details";
+
+        const title = document.createElement("strong");
+
+        title.textContent = "📘 " + item.title;
+
+        const date = document.createElement("small");
+
+        const consultedDate = new Date(item.consulted_at);
+
+        date.textContent =
+            "Auteur : " + item.author +
+            " | Catégorie : " + item.category +
+            " | Consulté le : " +
+            (isNaN(consultedDate.getTime())
+                ? "Date inconnue"
+                : consultedDate.toLocaleString("fr-FR")
+            );
+
+        details.append(title,date);
+
+        const openButton = document.createElement("button");
+
+        openButton.className = "history-open";
+
+        openButton.textContent = "📄 Consulter";
+
+        openButton.disabled = !item.file_url;
+
+        openButton.addEventListener("click",()=>{
+
+            if(item.file_url){
+
+                window.open(
+                    item.file_url,
+                    "_blank",
+                    "noopener,noreferrer"
+                );
+
+            }
+
+        });
+
+        row.append(details,openButton);
+
+        historyList.appendChild(row);
+
+    });
+
+}
+
+
+/* EFFACER L'HISTORIQUE */
+
+document.getElementById("clearHistoryButton")
+
+.addEventListener("click",()=>{
+
+    const history = getReadingHistory();
+
+    if(history.length === 0){
+
+        alert("Ton historique est déjà vide.");
+
+        return;
+
+    }
+
+    const confirmation = confirm(
+        "Veux-tu vraiment effacer tout ton historique de lecture ?"
+    );
+
+    if(!confirmation) return;
+
+    localStorage.removeItem(historyStorageKey);
+
+    displayHistory();
+
+    alert("Ton historique de lecture a été effacé.");
+
+});
+
+
+/* AFFICHER UN MESSAGE */
+
+function showDownloadMessage(text,success=true){
+
+    downloadStatus.style.display = "block";
+
+    downloadStatus.textContent = text;
+
+    downloadStatus.style.background =
+        success ? "#e5f5eb" : "#ffe5e5";
+
+    downloadStatus.style.color =
+        success ? "#176536" : "#a51f1f";
+
+}
+
+
+/* CHARGER LES LIVRES */
+
+async function loadBooks(){
+
+    bookList.innerHTML =
+        '<div class="status">Chargement des livres...</div>';
+
+    bookCount.textContent = "Chargement...";
+
+    try{
+
+        const {data,error} = await client
+
+            .from("books")
+
+            .select(
+                "id,title,author,description,category,file_url,created_at"
+            )
+
+            .order("created_at",{
+                ascending:false
+            });
+
+        if(error){
+
+            throw error;
+
+        }
+
+        allBooks = data || [];
+
+        displayBooks(allBooks);
+
+    }catch(error){
+
+        console.error(
+            "Erreur bibliothèque :",
+            error
+        );
+
+        bookList.innerHTML = "";
+
+        const message = document.createElement("div");
+
+        message.className = "status";
+
+        message.textContent =
+            "Impossible de charger les livres : " +
+            error.message;
+
+        bookList.appendChild(message);
+
+        bookCount.textContent =
+            "Erreur de chargement";
+
+    }
+
+}
+
+
+/* AFFICHER LES LIVRES */
+
+function displayBooks(books){
+
+    bookList.innerHTML = "";
+
+    bookCount.textContent =
+        books.length +
+        (books.length > 1
+            ? " livres trouvés"
+            : " livre trouvé"
+        );
+
+    if(books.length === 0){
+
+        const empty = document.createElement("div");
+
+        empty.className = "status";
+
+        empty.textContent =
+            allBooks.length === 0
+            ? "Aucun livre n'est encore disponible dans la bibliothèque."
+            : "Aucun livre ne correspond à votre recherche.";
+
+        bookList.appendChild(empty);
+
+        return;
+
+    }
+
+    books.forEach(book=>{
+
+        const card = document.createElement("article");
+
+        card.className = "book";
+
+        const title = document.createElement("h3");
+
+        title.textContent =
+            "📘 " + (book.title || "Sans titre");
+
+        const author = document.createElement("p");
+
+        author.textContent =
+            "Auteur : " +
+            (book.author || "Non renseigné");
+
+        const category = document.createElement("span");
+
+        category.className = "category";
+
+        category.textContent =
+            book.category || "Autre";
+
+        const description = document.createElement("p");
+
+        description.className = "book-description";
+
+        description.textContent =
+            book.description ||
+            "Aucune description disponible.";
+
+        card.append(
+            title,
+            author,
+            category,
+            description
+        );
+
+        if(book.file_url){
+
+            /* BOUTON CONSULTER */
+
+            const link = document.createElement("a");
+
+            link.href = book.file_url;
+
+            link.target = "_blank";
+
+            link.rel = "noopener noreferrer";
+
+            link.className = "pdf";
+
+            link.textContent =
+                "📄 Consulter le PDF";
+
+            link.addEventListener("click",()=>{
+
+                saveReadingHistory(book);
+
+            });
+
+            card.appendChild(link);
+
+            /* BOUTON TÉLÉCHARGER */
+
+            const downloadButton =
+                document.createElement("button");
+
+            downloadButton.className = "download";
+
+            downloadButton.textContent =
+                "⬇️ Télécharger le PDF";
+
+            downloadButton.addEventListener("click",()=>{
+
+                saveReadingHistory(book);
+
+                downloadPdf(
+                    book.file_url,
+                    book.title || "livre"
+                );
+
+            });
+
+            card.appendChild(downloadButton);
+
+        }else{
+
+            const unavailable =
+                document.createElement("p");
+
+            unavailable.textContent =
+                "📌 PDF non disponible pour le moment.";
+
+            card.appendChild(unavailable);
+
+        }
+
+        bookList.appendChild(card);
+
+    });
+
+}
+
+
+/* TÉLÉCHARGER LE PDF SANS BLOB */
+
+function downloadPdf(url,title){
+
+    try{
+
+        if(!url){
+
+            throw new Error(
+                "Le fichier PDF n'est pas disponible."
+            );
+
+        }
+
+        const downloadUrl = new URL(url);
+
+        const safeTitle = title
+
+            .normalize("NFD")
+
+            .replace(/[\u0300-\u036f]/g,"")
+
+            .replace(/[^a-zA-Z0-9_-]/g,"_");
+
+        downloadUrl.searchParams.set(
+            "download",
+            safeTitle + ".pdf"
+        );
+
+        showDownloadMessage(
+            "⏳ Demande de téléchargement envoyée. Vérifie les téléchargements de ton téléphone.",
+            true
+        );
+
+        window.location.href =
+            downloadUrl.toString();
+
+    }catch(error){
+
+        console.error(
+            "Erreur téléchargement :",
+            error
+        );
+
+        showDownloadMessage(
+            "Impossible de lancer le téléchargement : " +
+            error.message,
+            false
+        );
+
+    }
+
+}
+
+
+/* RECHERCHE ET FILTRAGE */
+
+function filterBooks(){
+
+    const search = searchInput.value
+
+        .toLowerCase()
+
+        .trim();
+
+    const category = categoryInput.value;
+
+    const filtered = allBooks.filter(book=>{
+
+        const title =
+            (book.title || "").toLowerCase();
+
+        const author =
+            (book.author || "").toLowerCase();
+
+        const matchesSearch =
+            title.includes(search) ||
+            author.includes(search);
+
+        const matchesCategory =
+            !category ||
+            book.category === category;
+
+        return matchesSearch && matchesCategory;
+
+    });
+
+    displayBooks(filtered);
+
+}
+
+
+/* ÉCOUTER LES RECHERCHES */
+
+searchInput.addEventListener(
+    "input",
+    filterBooks
+);
+
+categoryInput.addEventListener(
+    "change",
+    filterBooks
+);
+
+
+/* ACTUALISER */
+
+document.getElementById("refreshButton")
+
+.addEventListener("click",()=>{
+
+    downloadStatus.style.display = "none";
+
+    loadBooks();
+
+});
+
+
+/* DÉMARRAGE */
+
+async function startLibrary(){
+
+    await initializeHistory();
+
+    await loadBooks();
+
+}
+
+startLibrary();
+
+</script></body>
+</html>

@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Messagerie privée - ENTRESUCCES</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --navy: #101d35;
+    --gold: #d6a83e;
+    --white: #ffffff;
+    --background: #f3f5f9;
+    --text: #263247;
+    --border: #e3e7ef;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+}
+
+header {
+    background: var(--navy);
+    color: white;
+    text-align: center;
+    padding: 22px 12px;
+    border-bottom: 4px solid var(--gold);
+}
+
+header h1 {
+    margin: 0;
+    font-size: 25px;
+    letter-spacing: 1px;
+}
+
+header p {
+    margin: 8px 0 0;
+    font-size: 14px;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    background: white;
+    box-shadow: 0 2px 8px #00000010;
+}
+
+nav a {
+    color: var(--navy);
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 13px;
+    padding: 9px 12px;
+    border-radius: 6px;
+}
+
+nav a:hover {
+    background: var(--gold);
+    color: white;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 25px auto;
+    padding: 15px;
+}
+
+.page-title {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px #00000008;
+}
+
+.page-title h2 {
+    color: var(--navy);
+    margin-top: 0;
+}
+
+.page-title p {
+    margin-bottom: 0;
+    color: #667085;
+}
+
+.status {
+    background: #fff8e8;
+    border-left: 4px solid var(--gold);
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.status.error {
+    background: #fff0f0;
+    border-left-color: #d93636;
+    color: #a51d1d;
+}
+
+.status.success {
+    background: #eaf8ef;
+    border-left-color: #239b56;
+    color: #176b39;
+}
+
+.messaging-layout {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 18px;
+}
+
+.panel {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px #00000009;
+}
+
+.panel-title {
+    background: var(--navy);
+    color: white;
+    padding: 15px;
+    font-weight: bold;
+    border-bottom: 3px solid var(--gold);
+}
+
+.member-search {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.member-search input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+.member-list {
+    max-height: 530px;
+    overflow-y: auto;
+}
+
+.member-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+}
+
+.member-item:hover,
+.member-item.active {
+    background: #fff8e8;
+}
+
+.member-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+}
+
+.member-name {
+    font-size: 14px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.avatar {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #e8edf5;
+}
+
+.avatar-default {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    overflow: hidden;
+}
+
+.avatar-default img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.unread-badge {
+    background: #d93636;
+    color: white;
+    border-radius: 20px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.conversation {
+    display: flex;
+    flex-direction: column;
+    min-height: 600px;
+}
+
+.conversation-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+    border-bottom: 1px solid var(--border);
+}
+
+.conversation-header h3 {
+    margin: 0;
+    color: var(--navy);
+    font-size: 16px;
+}
+
+.conversation-header p {
+    margin: 5px 0 0;
+    color: #777;
+    font-size: 12px;
+}
+
+.messages-container {
+    flex: 1;
+    padding: 15px;
+    min-height: 350px;
+    max-height: 480px;
+    overflow-y: auto;
+    background: #f8f9fc;
+}
+
+.empty-message {
+    text-align: center;
+    color: #777;
+    margin-top: 80px;
+    line-height: 1.7;
+}
+
+.message-bubble {
+    max-width: 82%;
+    background: white;
+    padding: 12px;
+    border-radius: 12px 12px 12px 3px;
+    margin-bottom: 13px;
+    box-shadow: 0 2px 6px #0000000b;
+    overflow-wrap: anywhere;
+}
+
+.message-bubble.mine {
+    margin-left: auto;
+    background: #fff1ce;
+    border-radius: 12px 12px 3px 12px;
+}
+
+.message-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: var(--navy);
+}
+
+.message-header .avatar-default {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    font-size: 14px;
+}
+
+.message-content {
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+}
+
+.message-time {
+    display: block;
+    text-align: right;
+    color: #888;
+    font-size: 10px;
+    margin-top: 7px;
+}
+
+.message-form {
+    display: flex;
+    gap: 8px;
+    padding: 13px;
+    border-top: 1px solid var(--border);
+}
+
+.message-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    border-radius: 7px;
+    font-weight: bold;
+}
+
+.send-button {
+    background: var(--gold);
+    color: var(--navy);
+    padding: 0 18px;
+}
+
+.refresh-button {
+    background: var(--navy);
+    color: white;
+    padding: 11px 14px;
+    margin: 12px;
+}
+
+.refresh-button:hover,
+.send-button:hover {
+    opacity: 0.85;
+}
+
+.diagnostic {
+    margin-top: 18px;
+    background: white;
+    border-radius: 10px;
+    padding: 15px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.diagnostic h3 {
+    color: var(--navy);
+    margin-top: 0;
+}
+
+.diagnostic pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: #f3f5f9;
+    padding: 10px;
+    border-radius: 6px;
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+footer {
+    margin-top: 35px;
+    padding: 22px;
+    text-align: center;
+    background: var(--navy);
+    color: white;
+    border-top: 4px solid var(--gold);
+    font-size: 13px;
+}
+
+@media(max-width: 750px) {
+    .messaging-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .member-list {
+        max-height: 260px;
+    }
+
+    .conversation {
+        min-height: 520px;
+    }
+
+    .messages-container {
+        min-height: 300px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>ENTRESUCCES</h1>
+    <p>Messagerie privée — Grandir ensemble avant d'entreprendre.</p>
+</header>
+
+<nav>
+    <a href="index.html">Accueil</a>
+    <a href="dashboard.html">Mon espace</a>
+    <a href="communaute.html">Communauté</a>
+    <a href="bibliotheque.html">Bibliothèque</a>
+</nav>
+
+<main class="container">
+
+    <section class="page-title">
+        <h2>💬 Ma messagerie</h2>
+        <p>Échangez directement avec les membres de la communauté.</p>
+    </section>
+
+    <div id="statusMessage" class="status">
+        Connexion à la messagerie...
+    </div>
+
+    <section class="messaging-layout">
+
+        <div class="panel">
+
+            <div class="panel-title">
+                👥 Membres
+            </div>
+
+            <div class="member-search">
+                <input
+                    type="search"
+                    id="searchMembers"
+                    placeholder="Rechercher un membre..."
+                >
+            </div>
+
+            <button
+                class="refresh-button"
+                id="refreshMembers"
+                type="button"
+            >
+                🔄 Actualiser les membres
+            </button>
+
+            <div class="member-list" id="memberList">
+                <p style="padding:15px;text-align:center;">
+                    Chargement des membres...
+                </p>
+            </div>
+
+        </div>
+
+        <div class="panel conversation">
+
+            <div class="conversation-header">
+
+                <div id="conversationAvatar" class="avatar-default">
+                    👤
+                </div>
+
+                <div>
+                    <h3 id="conversationTitle">
+                        Sélectionnez un membre
+                    </h3>
+
+                    <p id="conversationSubtitle">
+                        Choisissez un membre pour commencer une conversation.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="messages-container" id="messagesContainer">
+
+                <div class="empty-message">
+                    💬<br>
+                    Vos conversations privées apparaîtront ici.
+                </div>
+
+            </div>
+
+            <form
+                class="message-form"
+                id="messageForm"
+                style="display:none;"
+            >
+
+                <input
+                    type="text"
+                    id="messageInput"
+                    placeholder="Écrire un message..."
+                    autocomplete="off"
+                    maxlength="5000"
+                    required
+                >
+
+                <button class="send-button" type="submit">
+                    Envoyer
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
+
+    <section class="diagnostic">
+
+        <h3>🔧 Diagnostic de la messagerie</h3>
+
+        <div id="diagnosticMessage">
+            En attente du diagnostic...
+        </div>
+
+        <pre id="diagnosticDetails">Aucun détail disponible.</pre>
+
+    </section>
+
+</main>
+
+<footer>
+    <h3>ENTRESUCCES</h3>
+    <p>Grandir ensemble avant d'entreprendre.</p>
+    <p>© 2026 ENTRESUCCES</p>
+</footer>
+
+<script>/* =========================================
+   CONFIGURATION SUPABASE
+========================================= */
+
+const SUPABASE_URL = "https://eqorqrlulfomtbysprqm.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_pKZjoNv7KRpchSoQ-hy9hQ_aAeMOOT0";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+
+/* =========================================
+   VARIABLES
+========================================= */
+
+let currentUser = null;
+let currentName = "Membre";
+let currentAvatar = null;
+
+let members = [];
+let selectedMember = null;
+let avatarById = {};
+
+let refreshTimer = null;
+
+const statusMessage = document.getElementById("statusMessage");
+const diagnosticMessage = document.getElementById("diagnosticMessage");
+const diagnosticDetails = document.getElementById("diagnosticDetails");
+
+const memberList = document.getElementById("memberList");
+const searchMembers = document.getElementById("searchMembers");
+const refreshMembersButton = document.getElementById("refreshMembers");
+
+const messagesContainer = document.getElementById("messagesContainer");
+const messageForm = document.getElementById("messageForm");
+const messageInput = document.getElementById("messageInput");
+
+const conversationTitle = document.getElementById("conversationTitle");
+const conversationSubtitle = document.getElementById("conversationSubtitle");
+const conversationAvatar = document.getElementById("conversationAvatar");
+
+
+/* =========================================
+   AFFICHER LES INFORMATIONS
+========================================= */
+
+function setStatus(message, type = "") {
+
+    statusMessage.textContent = message;
+    statusMessage.className = "status";
+
+    if (type) {
+        statusMessage.classList.add(type);
+    }
+}
+
+function setDiagnostic(message, details = "") {
+
+    diagnosticMessage.textContent = message;
+    diagnosticDetails.textContent = details || "Aucun détail supplémentaire.";
+}
+
+
+/* =========================================
+   INITIALISATION
+========================================= */
+
+async function init() {
+
+    try {
+
+        setStatus("Vérification de la connexion...");
+
+        if (!window.supabase) {
+            throw new Error("La bibliothèque Supabase n'est pas chargée.");
+        }
+
+        const { data, error } = await db.auth.getUser();
+
+        if (error) {
+            throw error;
+        }
+
+        if (!data || !data.user) {
+
+            setStatus(
+                "Vous devez vous connecter pour accéder à la messagerie.",
+                "error"
+            );
+
+            setDiagnostic("Utilisateur non connecté.");
+
+            setTimeout(() => {
+                window.location.href = "connexion.html";
+            }, 2000);
+
+            return;
+        }
+
+        currentUser = data.user;
+
+        setStatus("Compte connecté. Chargement de votre profil...", "success");
+
+        await loadOwnProfile();
+
+        await loadMembers();
+
+        messageForm.addEventListener("submit", sendMessage);
+
+        searchMembers.addEventListener("input", filterMembers);
+
+        refreshMembersButton.addEventListener("click", async () => {
+            await loadMembers();
+        });
+
+        if (refreshTimer) {
+            clearInterval(refreshTimer);
+        }
+
+        refreshTimer = setInterval(async () => {
+
+            await loadMembers();
+
+            if (selectedMember) {
+                await loadMessages();
+            }
+
+        }, 15000);
+
+    } catch (error) {
+
+        console.error(error);
+
+        setStatus(
+            "Erreur pendant le démarrage de la messagerie.",
+            "error"
+        );
+
+        setDiagnostic(
+            "Erreur d'initialisation",
+            error.message || JSON.stringify(error)
+        );
+    }
+}
+
+
+/* =========================================
+   CHARGER MON PROFIL
+========================================= */
+
+async function loadOwnProfile() {
+
+    const { data, error } = await db
+        .from("profiles")
+        .select("id, full_name, avatar_url")
+        .eq("id", currentUser.id)
+        .maybeSingle();
+
+    if (error) {
+
+        console.error("Profil :", error);
+
+        currentName = currentUser.email || "Membre";
+        currentAvatar = null;
+
+    } else if (data) {
+
+        currentName = data.full_name || "Membre";
+        currentAvatar = data.avatar_url || null;
+    }
+
+    avatarById[currentUser.id] = currentAvatar;
+}
+
+
+/* =========================================
+   CHARGER LES MEMBRES
+========================================= */
+
+async function loadMembers() {
+
+    setStatus("Chargement des membres...");
+
+    setDiagnostic("Interrogation de la fonction Supabase...");
+
+    const { data, error } = await db.rpc(
+        "get_community_members"
+    );
+
+    if (error) {
+
+        console.error("Erreur RPC :", error);
+
+        setStatus(
+            "Impossible de charger les membres.",
+            "error"
+        );
+
+        setDiagnostic(
+            "ERREUR RPC get_community_members",
+            JSON.stringify(error, null, 2)
+        );
+
+        memberList.innerHTML = "";
+
+        const message = document.createElement("p");
+        message.style.padding = "15px";
+        message.textContent = "Erreur : " + error.message;
+
+        memberList.appendChild(message);
+
+        return;
+    }
+
+    if (!Array.isArray(data)) {
+
+        setDiagnostic(
+            "Réponse Supabase inattendue",
+            JSON.stringify(data)
+        );
+
+        return;
+    }
+
+    console.log("Membres reçus :", data);
+
+    members = data.filter(member => {
+
+        const id = member.member_id || member.id;
+
+        return id && id !== currentUser.id;
+    }).map(member => ({
+
+        member_id: member.member_id || member.id,
+
+        member_name:
+            member.member_name ||
+            member.full_name ||
+            "Membre",
+
+        avatar_url: member.avatar_url || null
+
+    }));
+
+    /*
+       Les photos reçues directement depuis le RPC
+       sont conservées dans le cache.
+    */
+
+    members.forEach(member => {
+
+        if (member.avatar_url) {
+            avatarById[member.member_id] = member.avatar_url;
+        }
+
+    });
+
+    /*
+       Tentative complémentaire de récupération des photos.
+       Si les règles RLS empêchent cette lecture,
+       le fonctionnement de la messagerie continue.
+    */
+
+    const ids = members.map(member => member.member_id);
+
+    if (ids.length > 0) {
+
+        const { data: profiles, error: profileError } = await db
+            .from("profiles")
+            .select("id, avatar_url")
+            .in("id", ids);
+
+        if (!profileError && profiles) {
+
+            profiles.forEach(profile => {
+
+                if (profile.avatar_url) {
+                    avatarById[profile.id] = profile.avatar_url;
+                }
+
+            });
+        }
+    }
+
+    members = members.map(member => ({
+
+        ...member,
+
+        avatar_url:
+            avatarById[member.member_id] ||
+            member.avatar_url ||
+            null
+
+    }));
+
+    await displayMembers();
+
+    if (members.length === 0) {
+
+        setStatus(
+            "Connexion réussie, mais aucun autre membre n'a été trouvé.",
+            "error"
+        );
+
+        setDiagnostic(
+            "Aucun membre retourné.",
+            "La fonction RPC a répondu correctement, mais aucun profil autre que le compte connecté n'a été retourné. Vérifiez la session authentifiée et le résultat de la fonction."
+        );
+
+        memberList.innerHTML = "";
+
+        const message = document.createElement("p");
+        message.style.padding = "15px";
+        message.textContent = "Aucun autre membre trouvé.";
+
+        memberList.appendChild(message);
+
+        return;
+    }
+
+    setStatus(
+        members.length + " membre(s) chargé(s) avec succès.",
+        "success"
+    );
+
+    setDiagnostic(
+        "Chargement réussi.",
+        members.length + " membre(s) récupéré(s) depuis Supabase."
+    );
+}
+
+
+/* =========================================
+   AFFICHER LES MEMBRES
+========================================= */
+
+async function displayMembers() {
+
+    memberList.innerHTML = "";
+
+    for (const member of members) {
+
+        const row = document.createElement("div");
+
+        row.className = "member-item";
+
+        if (
+            selectedMember &&
+            selectedMember.member_id === member.member_id
+        ) {
+            row.classList.add("active");
+        }
+
+        const info = document.createElement("div");
+        info.className = "member-info";
+
+        const avatar = document.createElement("div");
+        avatar.className = "avatar-default";
+
+        const photo = avatarById[member.member_id];
+
+        if (photo) {
+
+            const img = document.createElement("img");
+
+            img.src = photo;
+            img.alt = "Photo de profil";
+
+            img.onerror = function () {
+                avatar.textContent = "👤";
+            };
+
+            avatar.appendChild(img);
+
+        } else {
+
+            avatar.textContent = "👤";
+        }
+
+        const name = document.createElement("span");
+
+        name.className = "member-name";
+        name.textContent = member.member_name;
+
+        info.appendChild(avatar);
+        info.appendChild(name);
+
+        row.appendChild(info);
+
+        const unread = await getUnreadCount(member.member_id);
+
+        if (unread > 0) {
+
+            const badge = document.createElement("span");
+
+            badge.className = "unread-badge";
+
+            badge.textContent = unread > 99 ? "99+" : unread;
+
+            row.appendChild(badge);
+        }
+
+        row.addEventListener("click", () => {
+            selectMember(member);
+        });
+
+        memberList.appendChild(row);
+    }
+
+    filterMembers();
+}
+
+
+/* =========================================
+   RECHERCHER UN MEMBRE
+========================================= */
+
+function filterMembers() {
+
+    const search = searchMembers.value
+        .toLowerCase()
+        .trim();
+
+    const rows = memberList.querySelectorAll(".member-item");
+
+    rows.forEach(row => {
+
+        const name = row
+            .querySelector(".member-name")
+            .textContent
+            .toLowerCase();
+
+        row.style.display = name.includes(search)
+            ? "flex"
+            : "none";
+    });
+}
+
+
+/* =========================================
+   COMPTER LES MESSAGES NON LUS
+========================================= */
+
+async function getUnreadCount(memberId) {
+
+    const { count, error } = await db
+        .from("private_messages")
+        .select("*", {
+            count: "exact",
+            head: true
+        })
+        .eq("sender_id", memberId)
+        .eq("recipient_id", currentUser.id)
+        .eq("is_read", false);
+
+    if (error) {
+
+        console.error("Erreur notifications :", error);
+
+        return 0;
+    }
+
+    return count || 0;
+}
+
+
+/* =========================================
+   AFFICHER UNE PHOTO
+========================================= */
+
+function updateAvatar(container, photoUrl) {
+
+    container.innerHTML = "";
+
+    if (photoUrl) {
+
+        const img = document.createElement("img");
+
+        img.src = photoUrl;
+        img.alt = "Photo de profil";
+
+        img.onerror = function () {
+            container.textContent = "👤";
+        };
+
+        container.appendChild(img);
+
+    } else {
+
+        container.textContent = "👤";
+    }
+}
+
+
+/* =========================================
+   SÉLECTIONNER UN MEMBRE
+========================================= */
+
+async function selectMember(member) {
+
+    selectedMember = member;
+
+    conversationTitle.textContent = member.member_name;
+
+    conversationSubtitle.textContent =
+        "Conversation privée";
+
+    updateAvatar(
+        conversationAvatar,
+        avatarById[member.member_id] || member.avatar_url
+    );
+
+    messageForm.style.display = "flex";
+
+    await displayMembers();
+
+    await loadMessages();
+}
+
+
+/* =========================================
+   CHARGER LES MESSAGES
+========================================= */
+
+async function loadMessages() {
+
+    if (!selectedMember) return;
+
+    const memberId = selectedMember.member_id;
+
+    const { data, error } = await db
+        .from("private_messages")
+        .select("*")
+        .or(
+            "and(sender_id.eq." + currentUser.id +
+            ",recipient_id.eq." + memberId +
+            "),and(sender_id.eq." + memberId +
+            ",recipient_id.eq." + currentUser.id + ")"
+        )
+        .order("created_at", {
+            ascending: true
+        });
+
+    if (error) {
+
+        console.error("Erreur messages :", error);
+
+        setDiagnostic(
+            "Erreur de chargement des messages",
+            JSON.stringify(error, null, 2)
+        );
+
+        return;
+    }
+
+    messagesContainer.innerHTML = "";
+
+    if (!data || data.length === 0) {
+
+        const empty = document.createElement("div");
+
+        empty.className = "empty-message";
+
+        empty.textContent =
+            "Aucun message pour le moment. Commencez la conversation !";
+
+        messagesContainer.appendChild(empty);
+
+    } else {
+
+        data.forEach(message => {
+
+            const isMine =
+                message.sender_id === currentUser.id;
+
+            const bubble = document.createElement("div");
+
+            bubble.className = isMine
+                ? "message-bubble mine"
+                : "message-bubble";
+
+            const header = document.createElement("div");
+
+            header.className = "message-header";
+
+            const avatar = document.createElement("div");
+
+            avatar.className = "avatar-default";
+
+            const senderPhoto = isMine
+                ? currentAvatar
+                : avatarById[memberId];
+
+            updateAvatar(avatar, senderPhoto);
+
+            const senderName = document.createElement("strong");
+
+            senderName.textContent = isMine
+                ? currentName
+                : selectedMember.member_name;
+
+            header.appendChild(avatar);
+            header.appendChild(senderName);
+
+            const content = document.createElement("div");
+
+            content.className = "message-content";
+            content.textContent = message.content;
+
+            const time = document.createElement("small");
+
+            time.className = "message-time";
+
+            time.textContent = new Date(
+                message.created_at
+            ).toLocaleString("fr-FR", {
+                day: "2-digit",
+                month: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+
+            bubble.appendChild(header);
+            bubble.appendChild(content);
+            bubble.appendChild(time);
+
+            messagesContainer.appendChild(bubble);
+        });
+    }
+
+    messagesContainer.scrollTop =
+        messagesContainer.scrollHeight;
+
+    await markMessagesRead();
+}
+
+
+/* =========================================
+   MARQUER LES MESSAGES COMME LUS
+========================================= */
+
+async function markMessagesRead() {
+
+    if (!selectedMember) return;
+
+    const { error } = await db
+        .from("private_messages")
+        .update({
+            is_read: true
+        })
+        .eq("sender_id", selectedMember.member_id)
+        .eq("recipient_id", currentUser.id)
+        .eq("is_read", false);
+
+    if (error) {
+        console.error("Erreur lecture :", error);
+    }
+
+    await displayMembers();
+}
+
+
+/* =========================================
+   ENVOYER UN MESSAGE
+========================================= */
+
+async function sendMessage(event) {
+
+    event.preventDefault();
+
+    if (!selectedMember) {
+
+        alert("Sélectionnez un membre.");
+
+        return;
+    }
+
+    const content = messageInput.value.trim();
+
+    if (!content) return;
+
+    const button = messageForm.querySelector("button");
+
+    button.disabled = true;
+    button.textContent = "Envoi...";
+
+    const { error } = await db
+        .from("private_messages")
+        .insert({
+            sender_id: currentUser.id,
+            recipient_id: selectedMember.member_id,
+            content: content
+        });
+
+    button.disabled = false;
+    button.textContent = "Envoyer";
+
+    if (error) {
+
+        alert(
+            "Erreur lors de l'envoi : " + error.message
+        );
+
+        console.error(error);
+
+        return;
+    }
+
+    messageInput.value = "";
+
+    await loadMessages();
+}
+
+
+/* =========================================
+   LANCEMENT
+========================================= */
+
+init();
+
+</script>
+
+</body>
+</html>

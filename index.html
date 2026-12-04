@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta name="theme-color" content="#101d38">
+<meta name="description" content="ENTRESUCCES : une communauté internationale pour apprendre, développer son potentiel et préparer son avenir entrepreneurial.">
+
+<link rel="manifest" href="./manifest.json">
+
+<title>ENTRESUCCES | Grandir ensemble avant d'entreprendre</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --navy: #101d38;
+    --navy-light: #192b4d;
+    --gold: #d9a441;
+    --white: #ffffff;
+    --light: #f4f6fa;
+    --text: #263247;
+    --muted: #68758a;
+    --shadow: 0 8px 25px rgba(16,29,56,.09);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--text);
+    background: var(--white);
+    line-height: 1.6;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.container {
+    width: 90%;
+    max-width: 1150px;
+    margin: auto;
+}
+
+/* HEADER */
+
+header {
+    background: var(--navy);
+    color: var(--white);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 3px 15px rgba(0,0,0,.15);
+}
+
+.navbar {
+    min-height: 75px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: bold;
+    font-size: 22px;
+    color: var(--white);
+}
+
+.logo-symbol {
+    width: 43px;
+    height: 43px;
+    border-radius: 12px;
+    background: var(--gold);
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 20px;
+}
+
+.logo small {
+    display: block;
+    font-size: 10px;
+    color: var(--gold);
+    letter-spacing: 1px;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.nav-links a {
+    color: white;
+    font-size: 13px;
+    transition: .3s;
+}
+
+.nav-links a:hover {
+    color: var(--gold);
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.language-select {
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #53617a;
+    background: var(--navy-light);
+    color: white;
+}
+
+.menu-button {
+    display: none;
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 27px;
+}
+
+/* BUTTONS */
+
+.btn {
+    display: inline-block;
+    padding: 12px 21px;
+    border-radius: 7px;
+    font-weight: bold;
+    font-size: 14px;
+    transition: .3s;
+    border: none;
+}
+
+.btn-gold {
+    background: var(--gold);
+    color: var(--navy);
+}
+
+.btn-gold:hover {
+    background: #edbd62;
+    transform: translateY(-2px);
+}
+
+.btn-outline {
+    border: 1px solid var(--gold);
+    color: white;
+}
+
+.btn-outline:hover {
+    background: var(--gold);
+    color: var(--navy);
+}
+
+/* HERO */
+
+.hero {
+    background:
+        linear-gradient(120deg, rgba(16,29,56,.97), rgba(25,43,77,.91));
+    color: white;
+    padding: 100px 0;
+    text-align: center;
+}
+
+.hero-content {
+    max-width: 850px;
+    margin: auto;
+}
+
+.hero-label {
+    display: inline-block;
+    padding: 7px 16px;
+    border: 1px solid var(--gold);
+    border-radius: 30px;
+    color: var(--gold);
+    font-size: 12px;
+    margin-bottom: 22px;
+}
+
+.hero h1 {
+    font-size: clamp(35px, 6vw, 60px);
+    line-height: 1.15;
+    margin-bottom: 22px;
+}
+
+.hero h1 span {
+    color: var(--gold);
+}
+
+.hero p {
+    color: #dce3ef;
+    max-width: 700px;
+    margin: 0 auto 30px;
+    font-size: 17px;
+}
+
+.hero-buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* GENERAL SECTIONS */
+
+section {
+    padding: 75px 0;
+}
+
+.section-title {
+    text-align: center;
+    margin-bottom: 45px;
+}
+
+.section-title span {
+    color: var(--gold);
+    font-weight: bold;
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+
+.section-title h2 {
+    color: var(--navy);
+    font-size: 30px;
+    margin: 8px 0;
+}
+
+.section-title p {
+    color: var(--muted);
+    max-width: 650px;
+    margin: auto;
+}
+
+/* PRESENTATION */
+
+.presentation {
+    background: var(--light);
+}
+
+.presentation-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 35px;
+    align-items: center;
+}
+
+.presentation-box {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+}
+
+.presentation-box h3 {
+    color: var(--navy);
+    margin-bottom: 12px;
+}
+
+/* DOMAINES */
+
+.domain-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.domain-card {
+    background: white;
+    border: 1px solid #e8edf4;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: var(--shadow);
+    transition: .3s;
+}
+
+.domain-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--gold);
+}
+
+.domain-icon {
+    font-size: 32px;
+    margin-bottom: 12px;
+}
+
+.domain-card h3 {
+    color: var(--navy);
+    margin-bottom: 8px;
+    font-size: 18px;
+}
+
+.domain-card p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 17px;
+}
+
+.card-link {
+    color: #a8791f;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* MISSION */
+
+.mission {
+    background: var(--navy);
+    color: white;
+    text-align: center;
+}
+
+.mission h2 {
+    font-size: 30px;
+    margin-bottom: 15px;
+}
+
+.mission p {
+    color: #dce3ef;
+    max-width: 800px;
+    margin: auto;
+}
+
+/* PHILOSOPHIE */
+
+.philosophy {
+    background: var(--light);
+}
+
+.philosophy-content {
+    max-width: 800px;
+    margin: auto;
+    text-align: center;
+}
+
+.philosophy-content blockquote {
+    font-size: 25px;
+    color: var(--navy);
+    font-weight: bold;
+    margin: 20px 0;
+}
+
+.philosophy-content strong {
+    color: #a8791f;
+}
+
+/* CTA */
+
+.cta {
+    background: white;
+    text-align: center;
+}
+
+.cta-box {
+    background: var(--navy);
+    color: white;
+    border-radius: 15px;
+    padding: 45px 25px;
+}
+
+.cta-box h2 {
+    margin-bottom: 12px;
+}
+
+.cta-box p {
+    color: #dce3ef;
+    margin-bottom: 22px;
+}
+
+/* NOTIFICATIONS */
+
+.notification-section {
+    background: var(--light);
+}
+
+.notification-box {
+    max-width: 750px;
+    margin: auto;
+    padding: 30px;
+    border-radius: 14px;
+    background: white;
+    box-shadow: var(--shadow);
+    text-align: center;
+}
+
+.notification-box h2 {
+    color: var(--navy);
+    margin-bottom: 10px;
+}
+
+.notification-box p {
+    color: var(--muted);
+    margin-bottom: 20px;
+}
+
+.notification-button {
+    background: var(--gold);
+    color: var(--navy);
+    border: none;
+    padding: 14px 22px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.notification-button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.push-status {
+    margin-top: 15px;
+    font-size: 13px;
+    min-height: 22px;
+}
+
+/* FOOTER */
+
+footer {
+    background: #0b1428;
+    color: white;
+    padding: 45px 0 20px;
+}
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+    margin-bottom: 30px;
+}
+
+.footer-column h3 {
+    color: var(--gold);
+    margin-bottom: 13px;
+}
+
+.footer-column p,
+.footer-column a {
+    display: block;
+    color: #c7d0df;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.footer-column a:hover {
+    color: var(--gold);
+}
+
+.footer-bottom {
+    border-top: 1px solid #29354b;
+    text-align: center;
+    padding-top: 20px;
+    font-size: 12px;
+    color: #9da9bd;
+}
+
+/* MOBILE */
+
+@media(max-width: 900px) {
+    .nav-links {
+        display: none;
+        position: absolute;
+        top: 75px;
+        left: 0;
+        width: 100%;
+        background: var(--navy);
+        padding: 20px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 17px;
+    }
+
+    .nav-links.active {
+        display: flex;
+    }
+
+    .menu-button {
+        display: block;
+    }
+
+    .domain-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 600px) {
+    .presentation-grid,
+    .domain-grid,
+    .footer-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero {
+        padding: 75px 0;
+    }
+
+    section {
+        padding: 55px 0;
+    }
+
+    .section-title h2 {
+        font-size: 25px;
+    }
+
+    .logo {
+        font-size: 18px;
+    }
+
+    .notification-box {
+        padding: 23px 17px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="container navbar">
+
+        <a href="index.html" class="logo">
+            <div class="logo-symbol" id="adminLogo">ES</div>
+            <div>
+                ENTRESUCCES
+                <small>GRANDIR ENSEMBLE</small>
+            </div>
+        </a>
+
+        <nav class="nav-links" id="navLinks">
+            <a href="index.html" data-fr="Accueil" data-en="Home">Accueil</a>
+            <a href="communaute.html" data-fr="Communauté" data-en="Community">Communauté</a>
+            <a href="bibliotheque.html" data-fr="Bibliothèque" data-en="Library">Bibliothèque</a>
+            <a href="formations.html" data-fr="Formations" data-en="Training">Formations</a>
+            <a href="evenements.html" data-fr="Événements" data-en="Events">Événements</a>
+            <a href="entrepreneuriat.html" data-fr="Entrepreneuriat" data-en="Entrepreneurship">Entrepreneuriat</a>
+        </nav>
+
+        <div class="nav-actions">
+            <select class="language-select" id="languageSelect" aria-label="Language">
+                <option value="fr">FR</option>
+                <option value="en">EN</option>
+            </select>
+
+            <a href="connexion.html" class="btn btn-gold" data-fr="Connexion" data-en="Login">
+                Connexion
+            </a>
+
+            <button class="menu-button" id="menuButton" aria-label="Ouvrir le menu">
+                ☰
+            </button>
+        </div>
+
+    </div>
+</header>
+
+<main>
+
+<!-- ACCUEIL -->
+
+<section class="hero">
+    <div class="container hero-content">
+
+        <div class="hero-label"
+             data-fr="UNE COMMUNAUTÉ POUR GRANDIR"
+             data-en="A COMMUNITY TO GROW">
+            UNE COMMUNAUTÉ POUR GRANDIR
+        </div>
+
+        <h1 data-fr="Préparons aujourd'hui les entrepreneurs de <span>demain.</span>"
+            data-en="Preparing today's entrepreneurs for <span>tomorrow.</span>">
+            Préparons aujourd'hui les entrepreneurs de <span>demain.</span>
+        </h1>
+
+        <p data-fr="ENTRESUCCES est une communauté internationale qui encourage l'apprentissage, le développement personnel, la formation et l'entrepreneuriat."
+           data-en="ENTRESUCCES is an international community that encourages learning, personal development, training and entrepreneurship.">
+            ENTRESUCCES est une communauté internationale qui encourage l'apprentissage,
+            le développement personnel, la formation et l'entrepreneuriat.
+        </p>
+
+        <div class="hero-buttons">
+            <a href="inscription.html" class="btn btn-gold"
+               data-fr="Rejoindre la communauté"
+               data-en="Join the community">
+                Rejoindre la communauté
+            </a>
+
+            <a href="bibliotheque.html" class="btn btn-outline"
+               data-fr="Découvrir nos ressources"
+               data-en="Explore our resources">
+                Découvrir nos ressources
+            </a>
+        </div>
+
+    </div>
+</section>
+
+<!-- VISION -->
+
+<section class="presentation">
+    <div class="container">
+
+        <div class="section-title">
+            <span data-fr="QUI SOMMES-NOUS ?" data-en="WHO ARE WE?">QUI SOMMES-NOUS ?</span>
+
+            <h2 data-fr="Notre vision" data-en="Our vision">Notre vision</h2>
+
+            <p data-fr="Grandir ensemble avant d'entreprendre."
+               data-en="Growing together before starting a business.">
+                Grandir ensemble avant d'entreprendre.
+            </p>
+        </div>
+
+        <div class="presentation-grid">
+
+            <div class="presentation-box">
+                <h3 data-fr="Notre identité" data-en="Our identity">Notre identité</h3>
+
+                <p data-fr="ENTRESUCCES est un espace de partage, d'apprentissage et de collaboration. Nous croyons que chaque personne possède un potentiel qui mérite d'être développé."
+                   data-en="ENTRESUCCES is a space for sharing, learning and collaboration. We believe everyone has potential worth developing.">
+                    ENTRESUCCES est un espace de partage, d'apprentissage et de collaboration.
+                    Nous croyons que chaque personne possède un potentiel qui mérite d'être développé.
+                </p>
+            </div>
+
+            <div class="presentation-box">
+                <h3 data-fr="Notre ambition" data-en="Our ambition">Notre ambition</h3>
+
+                <p data-fr="Créer un environnement où les jeunes et les adultes peuvent acquérir des connaissances, développer leurs compétences et construire progressivement leurs projets."
+                   data-en="To create an environment where young people and adults can gain knowledge, develop skills and gradually build their projects.">
+                    Créer un environnement où les jeunes et les adultes peuvent acquérir des
+                    connaissances, développer leurs compétences et construire progressivement leurs projets.
+                </p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- DOMAINES -->
+
+<section>
+    <div class="container">
+
+        <div class="section-title">
+            <span data-fr="NOS ACTIVITÉS" data-en="OUR ACTIVITIES">NOS ACTIVITÉS</span>
+
+            <h2 data-fr="Explorez notre univers" data-en="Explore our world">
+                Explorez notre univers
+            </h2>
+
+            <p data-fr="Des ressources et des espaces pour apprendre, progresser et passer à l'action."
+               data-en="Resources and spaces to learn, progress and take action.">
+                Des ressources et des espaces pour apprendre, progresser et passer à l'action.
+            </p>
+        </div>
+
+        <div class="domain-grid">
+
+            <div class="domain-card">
+                <div class="domain-icon">🌍</div>
+                <h3 data-fr="Communauté" data-en="Community">Communauté</h3>
+                <p data-fr="Rejoignez des personnes qui partagent la volonté d'apprendre et de progresser."
+                   data-en="Join people who share the desire to learn and grow.">
+                    Rejoignez des personnes qui partagent la volonté d'apprendre et de progresser.
+                </p>
+                <a href="communaute.html" class="card-link"
+                   data-fr="Découvrir →" data-en="Discover →">Découvrir →</a>
+            </div>
+
+            <div class="domain-card">
+                <div class="domain-icon">📚</div>
+                <h3 data-fr="Bibliothèque" data-en="Library">Bibliothèque</h3>
+                <p data-fr="Accédez à des livres et ressources pour enrichir vos connaissances."
+                   data-en="Access books and resources to enrich your knowledge.">
+                    Accédez à des livres et ressources pour enrichir vos connaissances.
+                </p>
+                <a href="bibliotheque.html" class="card-link"
+                   data-fr="Explorer →" data-en="Explore →">Explorer →</a>
+            </div>
+
+            <div class="domain-card">
+                <div class="domain-icon">🎓</div>
+                <h3 data-fr="Formations" data-en="Training">Formations</h3>
+                <p data-fr="Développez vos capacités grâce à des formations pratiques et accessibles."
+                   data-en="Develop your abilities through practical and accessible training.">
+                    Développez vos capacités grâce à des formations pratiques et accessibles.
+                </p>
+                <a href="formations.html" class="card-link"
+                   data-fr="Se former →" data-en="Learn →">Se former →</a>
+            </div>
+
+            <div class="domain-card">
+                <div class="domain-icon">💼</div>
+                <h3 data-fr="Entrepreneuriat" data-en="Entrepreneurship">Entrepreneuriat</h3>
+                <p data-fr="Apprenez à transformer vos idées en projets concrets et responsables."
+                   data-en="Learn to turn your ideas into concrete and responsible projects.">
+                    Apprenez à transformer vos idées en projets concrets et responsables.
+                </p>
+                <a href="entrepreneuriat.html" class="card-link"
+                   data-fr="Découvrir →" data-en="Discover →">Découvrir →</a>
+            </div>
+
+            <div class="domain-card">
+                <div class="domain-icon">🧠</div>
+                <h3 data-fr="Développement personnel" data-en="Personal development">
+                    Développement personnel
+                </h3>
+                <p data-fr="Travaillez votre état d'esprit, votre discipline et votre potentiel."
+                   data-en="Work on your mindset, discipline and potential.">
+                    Travaillez votre état d'esprit, votre discipline et votre potentiel.
+                </p>
+                <a href="developpement.html" class="card-link"
+                   data-fr="Progresser →" data-en="Grow →">Progresser →</a>
+            </div>
+
+            <div class="domain-card">
+                <div class="domain-icon">📅</div>
+                <h3 data-fr="Événements" data-en="Events">Événements</h3>
+                <p data-fr="Participez à nos rencontres, échanges et activités communautaires."
+                   data-en="Take part in our meetings, discussions and community activities.">
+                    Participez à nos rencontres, échanges et activités communautaires.
+                </p>
+                <a href="evenements.html" class="card-link"
+                   data-fr="Voir les événements →" data-en="View events →">
+                    Voir les événements →
+                </a>
+            </div>
+
+            <div class="domain-card">
+                <div class="domain-icon">💬</div>
+                <h3 data-fr="Messagerie" data-en="Messaging">Messagerie</h3>
+                <p data-fr="Échangez avec les autres membres de la communauté."
+                   data-en="Communicate with other community members.">
+                    Échangez avec les autres membres de la communauté.
+                </p>
+                <a href="messagerie.html" class="card-link"
+                   data-fr="Communiquer →" data-en="Communicate →">Communiquer →</a>
+            </div>
+
+            <div class="domain-card">
+                <div class="domain-icon">👤</div>
+                <h3 data-fr="Espace membre" data-en="Member area">Espace membre</h3>
+                <p data-fr="Retrouvez votre espace personnel et vos activités."
+                   data-en="Access your personal space and activities.">
+                    Retrouvez votre espace personnel et vos activités.
+                </p>
+                <a href="dashboard.html" class="card-link"
+                   data-fr="Mon espace →" data-en="My space →">Mon espace →</a>
+            </div>
+
+            <div class="domain-card">
+                <div class="domain-icon">🤝</div>
+                <h3 data-fr="Tontine entrepreneuriale" data-en="Entrepreneurial savings group">
+                    Tontine entrepreneuriale
+                </h3>
+                <p data-fr="Découvrez un système collectif d'épargne et de financement organisé autour de règles transparentes."
+                   data-en="Discover a collective savings and financing system based on transparent rules.">
+                    Découvrez un système collectif d'épargne et de financement organisé autour
+                    de règles transparentes.
+                </p>
+                <a href="tontine.html" class="card-link"
+                   data-fr="En savoir plus →" data-en="Learn more →">En savoir plus →</a>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- MISSION -->
+
+<section class="mission">
+    <div class="container">
+
+        <h2 data-fr="Notre mission" data-en="Our mission">Notre mission</h2>
+
+        <p data-fr="Nous voulons contribuer à former des personnes conscientes de leur potentiel, capables d'apprendre continuellement, de prendre des initiatives et de créer des solutions utiles à leur communauté."
+           data-en="We want to help develop people who understand their potential, can keep learning, take initiative and create useful solutions for their communities.">
+            Nous voulons contribuer à former des personnes conscientes de leur potentiel,
+            capables d'apprendre continuellement, de prendre des initiatives et de créer
+            des solutions utiles à leur communauté.
+        </p>
+
+    </div>
+</section>
+
+<!-- PHILOSOPHIE -->
+
+<section class="philosophy">
+    <div class="container philosophy-content">
+
+        <div class="section-title">
+            <span data-fr="NOTRE PHILOSOPHIE" data-en="OUR PHILOSOPHY">
+                NOTRE PHILOSOPHIE
+            </span>
+            <h2 data-fr="Avant d'entreprendre, grandissons."
+                data-en="Before doing business, let's grow.">
+                Avant d'entreprendre, grandissons.
+            </h2>
+        </div>
+
+        <blockquote data-fr="« Le succès ne commence pas uniquement avec une idée ou de l'argent. Il commence aussi avec la personne que nous décidons de devenir. »"
+                    data-en="“Success does not begin only with an idea or money. It also begins with the person we decide to become.”">
+            « Le succès ne commence pas uniquement avec une idée ou de l'argent.
+            Il commence aussi avec la personne que nous décidons de devenir. »
+        </blockquote>
+
+        <strong>ENTRESUCCES</strong>
+
+    </div>
+</section>
+
+<!-- INSCRIPTION -->
+
+<section class="cta">
+    <div class="container">
+
+        <div class="cta-box">
+            <h2 data-fr="Votre progression commence maintenant."
+                data-en="Your progress starts now.">
+                Votre progression commence maintenant.
+            </h2>
+
+            <p data-fr="Rejoignez une communauté qui croit en l'apprentissage, au partage et à l'action."
+               data-en="Join a community that believes in learning, sharing and taking action.">
+                Rejoignez une communauté qui croit en l'apprentissage, au partage et à l'action.
+            </p>
+
+            <a href="inscription.html" class="btn btn-gold"
+               data-fr="Créer mon compte"
+               data-en="Create my account">
+                Créer mon compte
+            </a>
+        </div>
+
+    </div>
+</section>
+
+<!-- NOTIFICATIONS PUSH -->
+
+<section class="notification-section">
+    <div class="container">
+
+        <div class="notification-box">
+
+            <h2 data-fr="🔔 Ne manquez aucune actualité"
+                data-en="🔔 Never miss an update">
+                🔔 Ne manquez aucune actualité
+            </h2>
+
+            <p data-fr="Activez les notifications pour recevoir les nouvelles publications, les annonces et les informations importantes d'ENTRESUCCES."
+               data-en="Enable notifications to receive new posts, announcements and important ENTRESUCCES updates.">
+                Activez les notifications pour recevoir les nouvelles publications,
+                les annonces et les informations importantes d'ENTRESUCCES.
+            </p>
+
+            <button id="pushButton" class="notification-button">
+                🔔 Activer les notifications
+            </button>
+
+            <div id="pushStatus" class="push-status" aria-live="polite"></div>
+
+        </div>
+
+    </div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer>
+    <div class="container">
+
+        <div class="footer-grid">
+
+            <div class="footer-column">
+                <h3>ENTRESUCCES</h3>
+
+                <p data-fr="Grandir ensemble avant d'entreprendre."
+                   data-en="Growing together before starting a business.">
+                    Grandir ensemble avant d'entreprendre.
+                </p>
+            </div>
+
+            <div class="footer-column">
+                <h3 data-fr="Navigation" data-en="Navigation">Navigation</h3>
+
+                <a href="index.html" data-fr="Accueil" data-en="Home">Accueil</a>
+                <a href="communaute.html" data-fr="Communauté" data-en="Community">Communauté</a>
+                <a href="bibliotheque.html" data-fr="Bibliothèque" data-en="Library">Bibliothèque</a>
+                <a href="formations.html" data-fr="Formations" data-en="Training">Formations</a>
+                <a href="inscription.html" data-fr="Inscription" data-en="Registration">Inscription</a>
+            </div>
+
+            <div class="footer-column">
+                <h3 data-fr="Contact" data-en="Contact">Contact</h3>
+
+                <p>Email : entresucces@gmail.com</p>
+
+                <a href="https://wa.me/243975700080" target="_blank">
+                    WhatsApp : +243 975 700 080
+                </a>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            © <span id="currentYear"></span> ENTRESUCCES.
+            <span data-fr="Tous droits réservés."
+                  data-en="All rights reserved.">
+                Tous droits réservés.
+            </span>
+            <br>
+            <span data-fr="Grandir ensemble avant d'entreprendre."
+                  data-en="Growing together before starting a business.">
+                Grandir ensemble avant d'entreprendre.
+            </span>
+        </div>
+
+    </div>
+</footer>
+
+<script>
+
+/* =====================================
+   1. CONFIGURATION SUPABASE
+===================================== */
+
+const SUPABASE_URL =
+"https://eqorqrlulfomtbysprqm.supabase.co";
+
+const SUPABASE_ANON_KEY =
+"sb_publishable_pKZjoNv7KRpchSoQ-hy9hQ_aAeMOOT0";
+
+const VAPID_PUBLIC_KEY =
+"BB99YCcXezBLNFuFFQpSQqarcNCx2VrwMsX4trUE8YRTjyODzf-A-7Dc8c35TJwY7JZ4Prp-_CbQxDiBlMPIyfg";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+);
+
+
+/* =====================================
+   2. MENU MOBILE
+===================================== */
+
+const menuButton = document.getElementById("menuButton");
+const navLinks = document.getElementById("navLinks");
+
+menuButton.addEventListener("click", function() {
+    navLinks.classList.toggle("active");
+});
+
+document.querySelectorAll(".nav-links a").forEach(link => {
+    link.addEventListener("click", function() {
+        navLinks.classList.remove("active");
+    });
+});
+
+
+/* =====================================
+   3. CHANGEMENT DE LANGUE
+===================================== */
+
+const languageSelect = document.getElementById("languageSelect");
+
+function appliquerLangue(langue) {
+
+    document.documentElement.lang = langue;
+
+    document.querySelectorAll("[data-fr][data-en]").forEach(element => {
+
+        const traduction = element.getAttribute("data-" + langue);
+
+        if (traduction !== null) {
+            element.innerHTML = traduction;
+        }
+
+    });
+
+    localStorage.setItem("entresucces_language", langue);
+
+}
+
+const langueEnregistree =
+    localStorage.getItem("entresucces_language") || "fr";
+
+languageSelect.value = langueEnregistree;
+appliquerLangue(langueEnregistree);
+
+languageSelect.addEventListener("change", function() {
+    appliquerLangue(this.value);
+});
+
+
+/* =====================================
+   4. ANNÉE AUTOMATIQUE
+===================================== */
+
+document.getElementById("currentYear").textContent =
+    new Date().getFullYear();
+
+
+/* =====================================
+   5. ACCÈS ADMIN PAR DOUBLE-CLIC
+===================================== */
+
+document.getElementById("adminLogo").addEventListener("dblclick", function() {
+    window.location.href = "admin.html";
+});
+
+
+/* =====================================
+   6. CONVERSION DE LA CLÉ VAPID
+===================================== */
+
+function convertirCleVapid(cle) {
+
+    const padding = "=".repeat((4 - cle.length % 4) % 4);
+
+    const base64 = (cle + padding)
+        .replace(/-/g, "+")
+        .replace(/_/g, "/");
+
+    const rawData = window.atob(base64);
+
+    const output = new Uint8Array(rawData.length);
+
+    for (let i = 0; i < rawData.length; ++i) {
+        output[i] = rawData.charCodeAt(i);
+    }
+
+    return output;
+}
+
+
+/* =====================================
+   7. AFFICHAGE DU STATUT
+===================================== */
+
+const pushButton = document.getElementById("pushButton");
+const pushStatus = document.getElementById("pushStatus");
+
+function afficherStatut(message, succes = false) {
+
+    pushStatus.textContent = message;
+
+    pushStatus.style.color = succes ? "#16803c" : "#bd3333";
+
+}
+
+
+/* =====================================
+   8. ACTIVATION DES NOTIFICATIONS
+===================================== */
+
+async function activerNotifications() {
+
+    pushButton.disabled = true;
+
+    afficherStatut("Activation des notifications en cours...");
+
+    try {
+
+        /* Vérifier la connexion */
+
+        const { data: userData, error: userError } =
+            await supabaseClient.auth.getUser();
+
+        if (userError) {
+            throw userError;
+        }
+
+        const user = userData.user;
+
+        if (!user) {
+
+            afficherStatut(
+                "Vous devez vous connecter à votre compte avant d'activer les notifications."
+            );
+
+            pushButton.disabled = false;
+
+            setTimeout(() => {
+                window.location.href = "connexion.html";
+            }, 2000);
+
+            return;
+        }
+
+
+        /* Vérifier la compatibilité */
+
+        if (!("serviceWorker" in navigator)) {
+            throw new Error("Votre navigateur ne prend pas en charge les Service Workers.");
+        }
+
+        if (!("PushManager" in window)) {
+            throw new Error("Les notifications push ne sont pas prises en charge.");
+        }
+
+        if (!("Notification" in window)) {
+            throw new Error("Les notifications ne sont pas disponibles sur ce navigateur.");
+        }
+
+
+        /* Vérifier le protocole sécurisé */
+
+        if (
+            location.protocol !== "https:" &&
+            location.hostname !== "localhost" &&
+            location.hostname !== "127.0.0.1"
+        ) {
+            throw new Error(
+                "Les notifications nécessitent une connexion HTTPS."
+            );
+        }
+
+
+        /* Vérifier la permission */
+
+        let permission = Notification.permission;
+
+        if (permission === "denied") {
+
+            throw new Error(
+                "Les notifications sont bloquées dans votre navigateur. Autorisez-les dans les paramètres du navigateur."
+            );
+
+        }
+
+        if (permission !== "granted") {
+
+            permission = await Notification.requestPermission();
+
+        }
+
+        if (permission !== "granted") {
+
+            throw new Error(
+                "Vous n'avez pas autorisé les notifications."
+            );
+
+        }
+
+
+        /* Attendre le Service Worker */
+
+        const registration = await navigator.serviceWorker.ready;
+
+        if (!registration || !registration.pushManager) {
+
+            throw new Error(
+                "Le service de notifications n'est pas encore prêt."
+            );
+
+        }
+
+
+        /* Récupérer ou créer l'abonnement */
+
+        let subscription =
+            await registration.pushManager.getSubscription();
+
+        if (!subscription) {
+
+            subscription = await registration.pushManager.subscribe({
+
+                userVisibleOnly: true,
+
+                applicationServerKey:
+                    convertirCleVapid(VAPID_PUBLIC_KEY)
+
+            });
+
+        }
+
+
+        /* Préparer les informations */
+
+        const subscriptionJSON = subscription.toJSON();
+
+        const endpoint = subscription.endpoint;
+
+        if (!endpoint) {
+            throw new Error("Impossible de récupérer l'adresse de l'abonnement.");
+        }
+
+
+        /* Chercher un abonnement existant */
+
+        const { data: abonnementExistant, error: rechercheErreur } =
+            await supabaseClient
+                .from("push_subscriptions")
+                .select("id")
+                .eq("endpoint", endpoint)
+                .maybeSingle();
+
+        if (rechercheErreur) {
+            throw rechercheErreur;
+        }
+
+
+        /* Mettre à jour ou enregistrer */
+
+        let resultat;
+
+        if (abonnementExistant) {
+
+            resultat = await supabaseClient
+                .from("push_subscriptions")
+                .update({
+                    user_id: user.id,
+                    subscription: subscriptionJSON
+                })
+                .eq("id", abonnementExistant.id);
+
+        } else {
+
+            resultat = await supabaseClient
+                .from("push_subscriptions")
+                .insert({
+                    user_id: user.id,
+                    endpoint: endpoint,
+                    subscription: subscriptionJSON
+                });
+
+        }
+
+        if (resultat.error) {
+            throw resultat.error;
+        }
+
+
+        /* Confirmation */
+
+        afficherStatut(
+            "✅ Les notifications sont activées avec succès sur votre appareil !",
+            true
+        );
+
+        pushButton.textContent = "✅ Notifications activées";
+
+    } catch (error) {
+
+        console.error("Erreur notifications :", error);
+
+        afficherStatut(
+            "❌ " + (error.message || "Une erreur est survenue.")
+        );
+
+        pushButton.disabled = false;
+
+    }
+
+}
+
+
+/* =====================================
+   9. BOUTON D'ACTIVATION
+===================================== */
+
+pushButton.addEventListener("click", activerNotifications);
+
+
+/* =====================================
+   10. ENREGISTREMENT DU SERVICE WORKER
+===================================== */
+
+if ("serviceWorker" in navigator) {
+
+    window.addEventListener("load", async function() {
+
+        try {
+
+            await navigator.serviceWorker.register("./service-worker.js");
+
+            console.log("Service Worker enregistré avec succès.");
+
+        } catch (error) {
+
+            console.error(
+                "Erreur Service Worker :",
+                error
+            );
+
+        }
+
+    });
+
+}
+
+</script>
+
+<script>
+(function() {
+    const adminLogo = document.getElementById("adminLogo");
+    if (!adminLogo) return;
+    let pressTimer;
+    adminLogo.style.userSelect = "none";
+    adminLogo.style.webkitUserSelect = "none";
+    adminLogo.addEventListener("contextmenu", function(e) { e.preventDefault(); });
+    adminLogo.addEventListener("touchstart", function(e) {
+        pressTimer = setTimeout(function() {
+            window.location.href = "admin.html";
+        }, 1200);
+    }, { passive: true });
+    adminLogo.addEventListener("touchend", function() { clearTimeout(pressTimer); });
+    adminLogo.addEventListener("touchmove", function() { clearTimeout(pressTimer); });
+    adminLogo.addEventListener("dblclick", function(e) {
+        e.preventDefault();
+        window.location.href = "admin.html";
+    });
+})();
+</script>
+</body>
+</html>

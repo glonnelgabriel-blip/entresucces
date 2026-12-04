@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ENTRESUCCES - Générateur VAPID</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #101d38;
+    color: white;
+    padding: 20px;
+}
+.container {
+    max-width: 500px;
+    margin: auto;
+}
+h2 {
+    color: #55d6a5;
+}
+button {
+    width: 100%;
+    padding: 15px;
+    background: #55d6a5;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    margin: 15px 0;
+}
+textarea {
+    width: 100%;
+    height: 100px;
+    box-sizing: border-box;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>ENTRESUCCES</h2>
+<h3>Générateur de clés VAPID</h3>
+
+<p>Génère les clés nécessaires aux notifications Push.</p>
+
+<button onclick="genererCles()">GÉNÉRER LES CLÉS</button>
+
+<p>CLÉ PUBLIQUE VAPID</p>
+<textarea id="publique" readonly></textarea>
+
+<p>CLÉ PRIVÉE VAPID</p>
+<textarea id="privee" readonly></textarea>
+
+<p id="message"></p>
+
+</div>
+
+<script>
+
+function base64url(bytes) {
+    let binary = "";
+
+    bytes.forEach(b => {
+        binary += String.fromCharCode(b);
+    });
+
+    return btoa(binary)
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_")
+        .replace(/=+$/, "");
+}
+
+function decoderBase64url(value) {
+    let base64 = value
+        .replace(/-/g, "+")
+        .replace(/_/g, "/");
+
+    base64 += "=".repeat((4 - base64.length % 4) % 4);
+
+    const binary = atob(base64);
+
+    return Uint8Array.from(binary, c => c.charCodeAt(0));
+}
+
+async function genererCles() {
+
+    try {
+
+        const paire = await crypto.subtle.generateKey(
+            {
+                name: "ECDSA",
+                namedCurve: "P-256"
+            },
+            true,
+            ["sign", "verify"]
+        );
+
+        const jwk = await crypto.subtle.exportKey(
+            "jwk",
+            paire.privateKey
+        );
+
+        const x = decoderBase64url(jwk.x);
+        const y = decoderBase64url(jwk.y);
+        const d = decoderBase64url(jwk.d);
+
+        const publique = new Uint8Array(65);
+
+        publique[0] = 4;
+        publique.set(x, 1);
+        publique.set(y, 33);
+
+        document.getElementById("publique").value =
+            base64url(publique);
+
+        document.getElementById("privee").value =
+            base64url(d);
+
+        document.getElementById("message").textContent =
+            "Clés VAPID générées avec succès !";
+
+    } catch (erreur) {
+
+        document.getElementById("message").textContent =
+            "Erreur : " + erreur.message;
+
+    }
+}
+
+</script>
+
+</body>
+</html>

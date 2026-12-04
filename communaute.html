@@ -1,0 +1,2186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Communauté — ENTRESUCCES</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --primaire: #10264a;
+    --secondaire: #d4af37;
+    --fond: #f4f6fa;
+    --texte: #202938;
+    --blanc: #ffffff;
+    --bordure: #e3e7ee;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--fond);
+    color: var(--texte);
+}
+
+header {
+    background: var(--primaire);
+    color: white;
+    padding: 15px;
+}
+
+.entete {
+    max-width: 1100px;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.identite {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo {
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+    border-radius: 10px;
+    background: white;
+}
+
+.identite h1 {
+    font-size: 21px;
+    margin: 0;
+}
+
+.identite p {
+    font-size: 12px;
+    margin: 5px 0 0;
+    color: #e2e8f0;
+}
+
+nav {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    padding: 9px 11px;
+    border-radius: 7px;
+    font-size: 13px;
+}
+
+nav a:hover,
+nav a.active {
+    background: var(--secondaire);
+    color: var(--primaire);
+}
+
+.conteneur {
+    width: 95%;
+    max-width: 850px;
+    margin: 22px auto;
+}
+
+.bienvenue {
+    background: var(--primaire);
+    color: white;
+    padding: 17px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.bienvenue h2 {
+    font-size: 19px;
+    margin: 0;
+}
+
+.bienvenue p {
+    margin: 6px 0 0;
+    font-size: 13px;
+}
+
+.card {
+    background: white;
+    padding: 18px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.card h2 {
+    color: var(--primaire);
+    font-size: 18px;
+    margin: 0 0 15px;
+}
+
+textarea,
+input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--bordure);
+    border-radius: 8px;
+    font: inherit;
+    margin: 6px 0 10px;
+}
+
+textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+button {
+    border: 0;
+    border-radius: 8px;
+    padding: 10px 14px;
+    background: var(--primaire);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    opacity: 0.9;
+}
+
+button.gold {
+    background: var(--secondaire);
+    color: var(--primaire);
+}
+
+button.danger {
+    background: #c0392b;
+    color: white;
+}
+
+button.light {
+    background: #edf1f7;
+    color: var(--primaire);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.apercu-image {
+    display: none;
+    margin: 10px 0;
+    max-width: 100%;
+    max-height: 300px;
+    border-radius: 10px;
+    object-fit: contain;
+}
+
+.message-info {
+    padding: 12px;
+    border-radius: 8px;
+    background: #eef3fa;
+    color: var(--primaire);
+    margin: 10px 0;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.message-erreur {
+    background: #fdecec;
+    color: #a12626;
+}
+
+.publication {
+    border: 1px solid var(--bordure);
+    border-radius: 12px;
+    padding: 15px;
+    margin-top: 15px;
+    background: white;
+}
+
+.auteur {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--primaire);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.infos-auteur {
+    flex: 1;
+    min-width: 0;
+}
+
+.infos-auteur strong {
+    display: block;
+    color: var(--primaire);
+    font-size: 14px;
+}
+
+.infos-auteur small {
+    color: #7a8494;
+    font-size: 12px;
+}
+
+.contenu-publication {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+    margin: 12px 0;
+}
+
+.photo-publication {
+    display: block;
+    max-width: 100%;
+    max-height: 450px;
+    object-fit: contain;
+    border-radius: 9px;
+    margin: 10px 0;
+}
+
+.ligne-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--bordure);
+    padding-top: 12px;
+    margin-top: 12px;
+}
+
+.ligne-actions button {
+    font-size: 13px;
+    padding: 8px 10px;
+}
+
+.commentaires {
+    background: #f7f8fb;
+    padding: 12px;
+    border-radius: 9px;
+    margin-top: 12px;
+}
+
+.commentaire {
+    padding: 9px 0;
+    border-bottom: 1px solid #e4e8ef;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.commentaire:last-child {
+    border-bottom: 0;
+}
+
+.commentaire strong {
+    color: var(--primaire);
+}
+
+.commentaire small {
+    color: #7a8494;
+}
+
+.commentaire-formulaire {
+    display: flex;
+    gap: 7px;
+    margin-top: 10px;
+}
+
+.commentaire-formulaire input {
+    margin: 0;
+    flex: 1;
+    min-width: 0;
+}
+
+.commentaire-formulaire button {
+    padding: 9px 12px;
+}
+
+.notification {
+    padding: 12px;
+    border-bottom: 1px solid var(--bordure);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.notification.non-lue {
+    background: #eef3fa;
+    border-left: 4px solid var(--secondaire);
+}
+
+.notification small {
+    display: block;
+    color: #7a8494;
+    margin-top: 5px;
+}
+
+.notification button {
+    margin-top: 8px;
+    font-size: 12px;
+    padding: 6px 9px;
+}
+
+.compteur {
+    display: inline-block;
+    background: var(--secondaire);
+    color: var(--primaire);
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px 12px;
+    color: #7a8494;
+    font-size: 12px;
+}
+
+.masque {
+    display: none !important;
+}
+
+@media(max-width:600px) {
+
+    .identite h1 {
+        font-size: 17px;
+    }
+
+    nav {
+        width: 100%;
+    }
+
+    nav a {
+        font-size: 12px;
+        padding: 8px;
+    }
+
+    .card {
+        padding: 13px;
+    }
+
+    .bienvenue {
+        padding: 14px;
+    }
+
+    .commentaire-formulaire {
+        flex-direction: column;
+    }
+
+    .commentaire-formulaire button {
+        width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="entete">
+
+    <div class="identite">
+
+        <img
+            src=""
+            id="logoSite"
+            class="logo"
+            alt="Logo ENTRESUCCES"
+        >
+
+        <div>
+            <h1 id="nomSite">ENTRESUCCES</h1>
+
+            <p id="sloganSite">
+                Grandir ensemble avant d'entreprendre.
+            </p>
+        </div>
+
+    </div>
+
+    <nav>
+        <a href="index.html">Accueil</a>
+        <a href="espace-membre.html">Mon espace</a>
+        <a href="bibliotheque.html">Bibliothèque</a>
+        <a href="messagerie.html">Messagerie</a>
+        <a href="activites.html">Activités</a>
+        <a href="communaute.html" class="active">Communauté</a>
+    </nav>
+
+</div>
+</header>
+
+<main class="conteneur">
+
+    <section class="bienvenue">
+
+        <div>
+            <h2 id="messageBienvenue">Bienvenue !</h2>
+
+            <p>
+                Partageons nos idées, apprenons et grandissons ensemble.
+            </p>
+        </div>
+
+        <button class="danger" onclick="deconnexion()">
+            Déconnexion
+        </button>
+
+    </section>
+
+    <!-- PUBLICATION -->
+
+    <section class="card">
+
+        <h2>📝 Partager une publication</h2>
+
+        <textarea
+            id="contenuPublication"
+            placeholder="Qu'avez-vous envie de partager avec la communauté ?"
+        ></textarea>
+
+        <label for="imagePublication">
+            📷 Ajouter une photo (facultatif)
+        </label>
+
+        <input
+            type="file"
+            id="imagePublication"
+            accept="image/jpeg,image/png,image/webp"
+            onchange="previsualiserImage(event)"
+        >
+
+        <img
+            id="apercuImage"
+            class="apercu-image"
+            alt="Aperçu de la photo"
+        >
+
+        <div class="actions">
+
+            <button
+                class="gold"
+                onclick="publierPublication()"
+                id="boutonPublier"
+            >
+                Publier
+            </button>
+
+            <button
+                class="light"
+                onclick="retirerImage()"
+            >
+                Retirer la photo
+            </button>
+
+        </div>
+
+        <div id="messagePublication"></div>
+
+    </section>
+
+    <!-- NOTIFICATIONS -->
+
+    <section class="card">
+
+        <h2>
+            🔔 Mes notifications
+
+            <span class="compteur" id="nombreNotifications">
+                0
+            </span>
+        </h2>
+
+        <div class="actions">
+
+            <button
+                class="gold"
+                onclick="chargerNotifications()"
+            >
+                Actualiser les notifications
+            </button>
+
+            <button
+                class="light"
+                onclick="toutMarquerCommeLu()"
+            >
+                Tout marquer comme lu
+            </button>
+
+        </div>
+
+        <div id="notifications" style="margin-top:12px">
+            Chargement des notifications...
+        </div>
+
+    </section>
+
+    <!-- PUBLICATIONS -->
+
+    <section class="card">
+
+        <h2>👥 Espace communautaire</h2>
+
+        <div class="actions">
+
+            <button
+                class="gold"
+                onclick="chargerPublications()"
+            >
+                Actualiser les publications
+            </button>
+
+        </div>
+
+        <div id="publications">
+            Chargement des publications...
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+
+    <div id="emailSite">
+        entresucces@gmail.com
+    </div>
+
+    <div>
+        ENTRESUCCES — Grandir ensemble avant d'entreprendre.
+    </div>
+
+</footer>
+
+<script>
+
+/* =====================================
+   CONFIGURATION SUPABASE
+===================================== */
+
+const SUPABASE_URL =
+"https://eqorqrlulfomtbysprqm.supabase.co";
+
+const SUPABASE_ANON_KEY =
+"sb_publishable_pKZjoNv7KRpchSoQ-hy9hQ_aAeMOOT0";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+);
+
+
+/* =====================================
+   VARIABLES
+===================================== */
+
+let utilisateur = null;
+
+let profilActuel = {};
+
+let nomsMembres = {};
+
+let photosMembres = {};
+
+let imageSelectionnee = null;
+
+let chargementPublications = false;
+
+let chargementNotifications = false;
+
+let minuteriePublications = null;
+
+let minuterieNotifications = null;
+
+
+/* =====================================
+   OUTILS
+===================================== */
+
+function echapper(texte) {
+
+    return String(texte ?? "").replace(/[&<>"']/g, function(c) {
+
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[c];
+
+    });
+
+}
+
+
+function obtenirInitiales(nom) {
+
+    const morceaux = String(nom || "Membre")
+        .trim()
+        .split(/\s+/);
+
+    return morceaux
+        .slice(0, 2)
+        .map(m => m.charAt(0).toUpperCase())
+        .join("") || "M";
+
+}
+
+
+function afficherAvatar(userId, nom) {
+
+    const photo = photosMembres[userId];
+
+    if (photo) {
+
+        return `
+            <div class="avatar">
+                <img
+                    src="${echapper(photo)}"
+                    alt=""
+                    loading="lazy"
+                >
+            </div>
+        `;
+
+    }
+
+    return `
+        <div class="avatar">
+            ${echapper(obtenirInitiales(nom))}
+        </div>
+    `;
+
+}
+
+
+function afficherMessage(elementId, message, erreur = false) {
+
+    const element = document.getElementById(elementId);
+
+    if (!element) return;
+
+    element.innerHTML = `
+        <div class="message-info ${erreur ? "message-erreur" : ""}">
+            ${echapper(message)}
+        </div>
+    `;
+
+}
+
+
+function dateLocale(date) {
+
+    if (!date) return "";
+
+    const d = new Date(date);
+
+    if (Number.isNaN(d.getTime())) return "";
+
+    return d.toLocaleString("fr-FR");
+
+}
+
+
+function nomUtilisateur() {
+
+    return profilActuel?.full_name ||
+        utilisateur?.user_metadata?.full_name ||
+        utilisateur?.email ||
+        "Membre";
+
+}
+
+
+function modificationEnCours() {
+
+    return !!document.querySelector(
+        '[id^="zone-modification-"]:not(.masque)'
+    );
+
+}
+
+
+/* =====================================
+   PARAMÈTRES DU SITE
+===================================== */
+
+async function chargerParametresSite() {
+
+    try {
+
+        const { data, error } = await supabaseClient
+            .from("site_settings")
+            .select("settings")
+            .eq("id", 1)
+            .maybeSingle();
+
+        if (error) throw error;
+
+        const s = data?.settings || {};
+
+        if (s.site_name) {
+
+            document.getElementById("nomSite").textContent =
+                s.site_name;
+
+            document.title =
+                "Communauté — " + s.site_name;
+
+        }
+
+        if (s.slogan) {
+
+            document.getElementById("sloganSite").textContent =
+                s.slogan;
+
+        }
+
+        if (s.logo_url) {
+
+            document.getElementById("logoSite").src =
+                s.logo_url;
+
+        }
+
+        if (s.email) {
+
+            document.getElementById("emailSite").textContent =
+                s.email;
+
+        }
+
+        if (s.primary_color) {
+
+            document.documentElement.style.setProperty(
+                "--primaire",
+                s.primary_color
+            );
+
+        }
+
+        if (s.secondary_color) {
+
+            document.documentElement.style.setProperty(
+                "--secondaire",
+                s.secondary_color
+            );
+
+        }
+
+        if (s.background_color) {
+
+            document.documentElement.style.setProperty(
+                "--fond",
+                s.background_color
+            );
+
+        }
+
+    } catch (error) {
+
+        console.warn(
+            "Paramètres du site non chargés :",
+            error.message
+        );
+
+    }
+
+}
+
+
+/* =====================================
+   AUTHENTIFICATION
+===================================== */
+
+async function verifierConnexion() {
+
+    const { data, error } =
+        await supabaseClient.auth.getSession();
+
+    if (error || !data?.session) {
+
+        window.location.replace("connexion.html");
+
+        return false;
+
+    }
+
+    utilisateur = data.session.user;
+
+    await chargerProfil();
+
+    return true;
+
+}
+
+
+/* =====================================
+   PROFIL
+===================================== */
+
+async function chargerProfil() {
+
+    try {
+
+        const { data, error } = await supabaseClient
+            .from("profiles")
+            .select("id,full_name,avatar_url,role")
+            .eq("id", utilisateur.id)
+            .maybeSingle();
+
+        if (error) throw error;
+
+        profilActuel = data || {};
+
+    } catch (error) {
+
+        console.warn(
+            "Profil non accessible :",
+            error.message
+        );
+
+        profilActuel = {};
+
+    }
+
+    const nom = nomUtilisateur();
+
+    document.getElementById(
+        "messageBienvenue"
+    ).textContent = "Bienvenue, " + nom + " !";
+
+    nomsMembres[utilisateur.id] = nom;
+
+    if (profilActuel.avatar_url) {
+
+        photosMembres[utilisateur.id] =
+            profilActuel.avatar_url;
+
+    }
+
+}
+
+
+async function deconnexion() {
+
+    if (!confirm(
+        "Voulez-vous vraiment vous déconnecter ?"
+    )) return;
+
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+
+        alert(
+            "Erreur lors de la déconnexion : " +
+            error.message
+        );
+
+        return;
+
+    }
+
+    window.location.replace("connexion.html");
+
+}
+
+
+/* =====================================
+   GESTION DES IMAGES
+===================================== */
+
+function previsualiserImage(event) {
+
+    const fichier = event.target.files?.[0];
+
+    if (!fichier) return;
+
+    const types = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    if (!types.includes(fichier.type)) {
+
+        alert(
+            "Format non autorisé. Choisissez une image JPG, PNG ou WebP."
+        );
+
+        retirerImage();
+
+        return;
+
+    }
+
+    if (fichier.size > 5 * 1024 * 1024) {
+
+        alert(
+            "La photo ne doit pas dépasser 5 Mo."
+        );
+
+        retirerImage();
+
+        return;
+
+    }
+
+    imageSelectionnee = fichier;
+
+    const apercu = document.getElementById(
+        "apercuImage"
+    );
+
+    if (apercu.dataset.objectUrl) {
+
+        URL.revokeObjectURL(apercu.dataset.objectUrl);
+
+    }
+
+    const url = URL.createObjectURL(fichier);
+
+    apercu.src = url;
+
+    apercu.dataset.objectUrl = url;
+
+    apercu.style.display = "block";
+
+}
+
+
+function retirerImage() {
+
+    imageSelectionnee = null;
+
+    document.getElementById(
+        "imagePublication"
+    ).value = "";
+
+    const apercu = document.getElementById(
+        "apercuImage"
+    );
+
+    if (apercu.dataset.objectUrl) {
+
+        URL.revokeObjectURL(apercu.dataset.objectUrl);
+
+    }
+
+    apercu.removeAttribute("src");
+
+    delete apercu.dataset.objectUrl;
+
+    apercu.style.display = "none";
+
+}
+
+
+async function televerserImage(fichier) {
+
+    const extension =
+        (fichier.name.split(".").pop() || "jpg").toLowerCase();
+
+    const identifiant =
+        crypto.randomUUID
+        ? crypto.randomUUID()
+        : Math.random().toString(36).substring(2);
+
+    const nomFichier =
+        utilisateur.id + "/" +
+        Date.now() + "-" +
+        identifiant + "." +
+        extension;
+
+    const { error } = await supabaseClient.storage
+        .from("community-images")
+        .upload(nomFichier, fichier, {
+
+            cacheControl: "3600",
+
+            upsert: false,
+
+            contentType: fichier.type
+
+        });
+
+    if (error) throw error;
+
+    const { data } = supabaseClient.storage
+        .from("community-images")
+        .getPublicUrl(nomFichier);
+
+    if (!data?.publicUrl) {
+
+        throw new Error(
+            "Impossible de récupérer l'adresse de la photo."
+        );
+
+    }
+
+    return data.publicUrl;
+
+}
+
+
+/* =====================================
+   PUBLIER UNE PUBLICATION
+===================================== */
+
+async function publierPublication() {
+
+    const bouton = document.getElementById(
+        "boutonPublier"
+    );
+
+    const contenu = document.getElementById(
+        "contenuPublication"
+    ).value.trim();
+
+    if (!contenu && !imageSelectionnee) {
+
+        afficherMessage(
+            "messagePublication",
+            "Écrivez un message ou ajoutez une photo.",
+            true
+        );
+
+        return;
+
+    }
+
+    if (bouton.disabled) return;
+
+    bouton.disabled = true;
+
+    bouton.textContent = "Publication en cours...";
+
+    try {
+
+        let imageUrl = null;
+
+        if (imageSelectionnee) {
+
+            imageUrl = await televerserImage(
+                imageSelectionnee
+            );
+
+        }
+
+        const { error } = await supabaseClient
+            .from("community_posts")
+            .insert({
+
+                user_id: utilisateur.id,
+
+                author_name: nomUtilisateur(),
+
+                content: contenu,
+
+                image_url: imageUrl
+
+            });
+
+        if (error) throw error;
+
+        document.getElementById(
+            "contenuPublication"
+        ).value = "";
+
+        retirerImage();
+
+        afficherMessage(
+            "messagePublication",
+            "Votre publication a été partagée avec succès."
+        );
+
+        await chargerPublications();
+
+    } catch (error) {
+
+        console.error(
+            "Erreur publication :",
+            error
+        );
+
+        afficherMessage(
+            "messagePublication",
+            "Impossible de publier : " + error.message,
+            true
+        );
+
+    } finally {
+
+        bouton.disabled = false;
+
+        bouton.textContent = "Publier";
+
+    }
+
+}
+
+
+/* =====================================
+   CHARGER LES PUBLICATIONS
+===================================== */
+
+async function chargerPublications() {
+
+    if (!utilisateur || chargementPublications) return;
+
+    chargementPublications = true;
+
+    const zone = document.getElementById(
+        "publications"
+    );
+
+    zone.innerHTML = "Chargement des publications...";
+
+    try {
+
+        const { data: publications, error } =
+            await supabaseClient
+                .from("community_posts")
+                .select("*")
+                .order("created_at", {
+                    ascending: false
+                })
+                .limit(50);
+
+        if (error) throw error;
+
+        if (!publications || publications.length === 0) {
+
+            zone.innerHTML = `
+                <div class="message-info">
+                    Aucune publication pour le moment.
+                    Soyez le premier à partager une idée !
+                </div>
+            `;
+
+            return;
+
+        }
+
+        /*
+          On utilise les noms enregistrés dans les publications
+          pour éviter de bloquer le chargement si RLS interdit
+          la lecture des profils des autres membres.
+        */
+
+        try {
+
+            const { data: profils, error: erreurProfils } =
+                await supabaseClient
+                    .from("profiles")
+                    .select("id,full_name,avatar_url")
+                    .eq("id", utilisateur.id);
+
+            if (!erreurProfils && profils) {
+
+                profils.forEach(profil => {
+
+                    if (profil.full_name) {
+
+                        nomsMembres[profil.id] =
+                            profil.full_name;
+
+                    }
+
+                    if (profil.avatar_url) {
+
+                        photosMembres[profil.id] =
+                            profil.avatar_url;
+
+                    }
+
+                });
+
+            }
+
+        } catch (erreur) {
+
+            console.warn(
+                "Profils non récupérés :",
+                erreur.message
+            );
+
+        }
+
+        const idsPublications =
+            publications.map(p => p.id);
+
+        const [
+            resultatMesLikes,
+            resultatCommentaires,
+            resultatTousLesLikes
+        ] = await Promise.all([
+
+            supabaseClient
+                .from("community_likes")
+                .select("post_id")
+                .eq("user_id", utilisateur.id)
+                .in("post_id", idsPublications),
+
+            supabaseClient
+                .from("community_comments")
+                .select("*")
+                .in("post_id", idsPublications)
+                .order("created_at", {
+                    ascending: true
+                }),
+
+            supabaseClient
+                .from("community_likes")
+                .select("post_id")
+                .in("post_id", idsPublications)
+
+        ]);
+
+        if (resultatMesLikes.error) {
+            throw resultatMesLikes.error;
+        }
+
+        if (resultatCommentaires.error) {
+            throw resultatCommentaires.error;
+        }
+
+        if (resultatTousLesLikes.error) {
+            throw resultatTousLesLikes.error;
+        }
+
+        const likes = new Set(
+            (resultatMesLikes.data || [])
+                .map(l => String(l.post_id))
+        );
+
+        const commentairesParPublication = {};
+
+        (resultatCommentaires.data || []).forEach(c => {
+
+            const id = String(c.post_id);
+
+            if (!commentairesParPublication[id]) {
+
+                commentairesParPublication[id] = [];
+
+            }
+
+            commentairesParPublication[id].push(c);
+
+        });
+
+        const nombresLikes = {};
+
+        (resultatTousLesLikes.data || []).forEach(like => {
+
+            const id = String(like.post_id);
+
+            nombresLikes[id] =
+                (nombresLikes[id] || 0) + 1;
+
+        });
+
+
+        zone.innerHTML = publications.map(publication => {
+
+            const id = String(publication.id);
+
+            const nomAuteur =
+                publication.author_name ||
+                nomsMembres[publication.user_id] ||
+                "Membre";
+
+            const date = dateLocale(
+                publication.created_at
+            );
+
+            const estAuteur =
+                publication.user_id === utilisateur.id;
+
+            const listeCommentaires =
+                commentairesParPublication[id] || [];
+
+            const estAime = likes.has(id);
+
+            return `
+
+                <article class="publication">
+
+                    <div class="auteur">
+
+                        ${afficherAvatar(
+                            publication.user_id,
+                            nomAuteur
+                        )}
+
+                        <div class="infos-auteur">
+
+                            <strong>
+                                ${echapper(nomAuteur)}
+                            </strong>
+
+                            <small>
+                                ${echapper(date)}
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                    ${publication.content ? `
+
+                        <div class="contenu-publication">
+                            ${echapper(publication.content)}
+                        </div>
+
+                    ` : ""}
+
+                    ${publication.image_url ? `
+
+                        <img
+                            class="photo-publication"
+                            src="${echapper(publication.image_url)}"
+                            alt="Photo publiée"
+                            loading="lazy"
+                        >
+
+                    ` : ""}
+
+                    <div class="ligne-actions">
+
+                        <button
+                            class="${estAime ? "gold" : "light"}"
+                            onclick="aimerPublication('${id}')"
+                        >
+
+                            👍
+                            ${estAime ? "Aimé" : "J'aime"}
+
+                            (${nombresLikes[id] || 0})
+
+                        </button>
+
+                        <button
+                            class="light"
+                            onclick="basculerCommentaires('${id}')"
+                        >
+
+                            💬 Commentaires
+                            (${listeCommentaires.length})
+
+                        </button>
+
+                        ${estAuteur ? `
+
+                            <button
+                                class="light"
+                                onclick="modifierPublication('${id}')"
+                            >
+                                ✏️ Modifier
+                            </button>
+
+                            <button
+                                class="danger"
+                                onclick="supprimerPublication('${id}')"
+                            >
+                                🗑️ Supprimer
+                            </button>
+
+                        ` : ""}
+
+                    </div>
+
+                    ${estAuteur ? `
+
+                        <div
+                            id="zone-modification-${id}"
+                            class="masque"
+                        >
+
+                            <textarea id="modification-${id}">${echapper(publication.content || "")}</textarea>
+
+                            <div class="actions">
+
+                                <button
+                                    class="gold"
+                                    onclick="enregistrerModification('${id}')"
+                                >
+                                    Enregistrer
+                                </button>
+
+                                <button
+                                    class="light"
+                                    onclick="annulerModification('${id}')"
+                                >
+                                    Annuler
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    ` : ""}
+
+                    <div
+                        id="commentaires-${id}"
+                        class="commentaires masque"
+                    >
+
+                        ${listeCommentaires.length
+
+                            ? listeCommentaires.map(commentaire => {
+
+                                const nomCommentateur =
+                                    commentaire.author_name ||
+                                    nomsMembres[commentaire.user_id] ||
+                                    "Membre";
+
+                                return `
+
+                                    <div class="commentaire">
+
+                                        <strong>
+                                            ${echapper(nomCommentateur)}
+                                        </strong>
+
+                                        <small>
+                                            ${echapper(dateLocale(commentaire.created_at))}
+                                        </small>
+
+                                        <div>
+                                            ${echapper(commentaire.content)}
+                                        </div>
+
+                                        ${commentaire.user_id === utilisateur.id ? `
+
+                                            <button
+                                                class="danger"
+                                                style="padding:5px 8px;margin-top:5px"
+                                                onclick="supprimerCommentaire('${commentaire.id}')"
+                                            >
+                                                Supprimer
+                                            </button>
+
+                                        ` : ""}
+
+                                    </div>
+
+                                `;
+
+                            }).join("")
+
+                            : `<p>Aucun commentaire pour le moment.</p>`
+
+                        }
+
+                        <div class="commentaire-formulaire">
+
+                            <input
+                                type="text"
+                                id="nouveau-commentaire-${id}"
+                                maxlength="2000"
+                                placeholder="Écrire un commentaire..."
+                            >
+
+                            <button
+                                class="gold"
+                                onclick="ajouterCommentaire('${id}')"
+                            >
+                                Envoyer
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            `;
+
+        }).join("");
+
+    } catch (error) {
+
+        console.error(
+            "Erreur chargement publications :",
+            error
+        );
+
+        zone.innerHTML = `
+
+            <div class="message-info message-erreur">
+
+                Impossible de charger les publications :
+
+                ${echapper(error.message)}
+
+            </div>
+
+        `;
+
+    } finally {
+
+        chargementPublications = false;
+
+    }
+
+}
+
+
+/* =====================================
+   COMMENTAIRES
+===================================== */
+
+function basculerCommentaires(postId) {
+
+    const zone = document.getElementById(
+        "commentaires-" + postId
+    );
+
+    if (zone) {
+
+        zone.classList.toggle("masque");
+
+    }
+
+}
+
+
+async function ajouterCommentaire(postId) {
+
+    const champ = document.getElementById(
+        "nouveau-commentaire-" + postId
+    );
+
+    const contenu = champ?.value.trim() || "";
+
+    if (!contenu) {
+
+        alert("Écrivez d'abord un commentaire.");
+
+        return;
+
+    }
+
+    try {
+
+        const { error } = await supabaseClient
+            .from("community_comments")
+            .insert({
+
+                post_id: postId,
+
+                user_id: utilisateur.id,
+
+                author_name: nomUtilisateur(),
+
+                content: contenu
+
+            });
+
+        if (error) throw error;
+
+        await chargerPublications();
+
+        const zone = document.getElementById(
+            "commentaires-" + postId
+        );
+
+        if (zone) {
+
+            zone.classList.remove("masque");
+
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Erreur commentaire :",
+            error
+        );
+
+        alert(
+            "Impossible d'ajouter le commentaire : " +
+            error.message
+        );
+
+    }
+
+}
+
+
+async function supprimerCommentaire(commentaireId) {
+
+    if (!confirm(
+        "Voulez-vous supprimer ce commentaire ?"
+    )) return;
+
+    try {
+
+        const { error } = await supabaseClient
+            .from("community_comments")
+            .delete()
+            .eq("id", commentaireId)
+            .eq("user_id", utilisateur.id);
+
+        if (error) throw error;
+
+        await chargerPublications();
+
+    } catch (error) {
+
+        console.error(
+            "Erreur suppression commentaire :",
+            error
+        );
+
+        alert(
+            "Impossible de supprimer le commentaire : " +
+            error.message
+        );
+
+    }
+
+}
+
+
+/* =====================================
+   J'AIME
+===================================== */
+
+async function aimerPublication(postId) {
+
+    try {
+
+        const { data: likeExistant, error: erreurRecherche } =
+            await supabaseClient
+                .from("community_likes")
+                .select("id")
+                .eq("post_id", postId)
+                .eq("user_id", utilisateur.id)
+                .maybeSingle();
+
+        if (erreurRecherche) {
+            throw erreurRecherche;
+        }
+
+        if (likeExistant) {
+
+            const { error } = await supabaseClient
+                .from("community_likes")
+                .delete()
+                .eq("id", likeExistant.id)
+                .eq("user_id", utilisateur.id);
+
+            if (error) throw error;
+
+        } else {
+
+            const { error } = await supabaseClient
+                .from("community_likes")
+                .insert({
+
+                    post_id: postId,
+
+                    user_id: utilisateur.id
+
+                });
+
+            if (error) throw error;
+
+        }
+
+        await chargerPublications();
+
+    } catch (error) {
+
+        console.error(
+            "Erreur J'aime :",
+            error
+        );
+
+        alert(
+            "Impossible d'effectuer cette action : " +
+            error.message
+        );
+
+    }
+
+}
+
+
+/* =====================================
+   MODIFIER PUBLICATION
+===================================== */
+
+function modifierPublication(postId) {
+
+    const zone = document.getElementById(
+        "zone-modification-" + postId
+    );
+
+    if (zone) {
+
+        zone.classList.remove("masque");
+
+    }
+
+}
+
+
+function annulerModification(postId) {
+
+    const zone = document.getElementById(
+        "zone-modification-" + postId
+    );
+
+    if (zone) {
+
+        zone.classList.add("masque");
+
+    }
+
+}
+
+
+async function enregistrerModification(postId) {
+
+    const champ = document.getElementById(
+        "modification-" + postId
+    );
+
+    const contenu = champ?.value.trim() || "";
+
+    if (!contenu) {
+
+        alert(
+            "La publication ne peut pas être vide."
+        );
+
+        return;
+
+    }
+
+    try {
+
+        const { error } = await supabaseClient
+            .from("community_posts")
+            .update({
+
+                content: contenu
+
+            })
+            .eq("id", postId)
+            .eq("user_id", utilisateur.id);
+
+        if (error) throw error;
+
+        await chargerPublications();
+
+        afficherMessage(
+            "messagePublication",
+            "Publication modifiée avec succès."
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Erreur modification :",
+            error
+        );
+
+        alert(
+            "Impossible de modifier : " +
+            error.message
+        );
+
+    }
+
+}
+
+
+/* =====================================
+   SUPPRIMER PUBLICATION
+===================================== */
+
+async function supprimerPublication(postId) {
+
+    if (!confirm(
+        "Voulez-vous vraiment supprimer cette publication ?"
+    )) return;
+
+    try {
+
+        const { error } = await supabaseClient
+            .from("community_posts")
+            .delete()
+            .eq("id", postId)
+            .eq("user_id", utilisateur.id);
+
+        if (error) throw error;
+
+        await chargerPublications();
+
+    } catch (error) {
+
+        console.error(
+            "Erreur suppression publication :",
+            error
+        );
+
+        alert(
+            "Impossible de supprimer la publication : " +
+            error.message
+        );
+
+    }
+
+}
+
+
+/* =====================================
+   NOTIFICATIONS
+===================================== */
+
+async function chargerNotifications() {
+
+    if (!utilisateur || chargementNotifications) return;
+
+    chargementNotifications = true;
+
+    const zone = document.getElementById(
+        "notifications"
+    );
+
+    zone.innerHTML =
+        "Chargement des notifications...";
+
+    try {
+
+        const { data, error } = await supabaseClient
+            .from("community_notifications")
+            .select("*")
+            .eq("user_id", utilisateur.id)
+            .order("created_at", {
+                ascending: false
+            })
+            .limit(30);
+
+        if (error) throw error;
+
+        const notifications = data || [];
+
+        const nonLues = notifications.filter(
+            n => !n.is_read
+        ).length;
+
+        document.getElementById(
+            "nombreNotifications"
+        ).textContent = nonLues;
+
+        if (notifications.length === 0) {
+
+            zone.innerHTML = `
+
+                <div class="message-info">
+
+                    Vous n'avez aucune notification pour le moment.
+
+                </div>
+
+            `;
+
+            return;
+
+        }
+
+        zone.innerHTML = notifications.map(notification => {
+
+            const date = dateLocale(
+                notification.created_at
+            );
+
+            return `
+
+                <div class="notification ${
+                    notification.is_read ? "" : "non-lue"
+                }">
+
+                    <div>
+
+                        ${echapper(
+                            notification.message ||
+                            "Nouvelle notification"
+                        )}
+
+                    </div>
+
+                    <small>
+                        ${echapper(date)}
+                    </small>
+
+                    ${!notification.is_read ? `
+
+                        <button
+                            class="gold"
+                            onclick="marquerNotificationCommeLue('${notification.id}')"
+                        >
+                            Marquer comme lue
+                        </button>
+
+                    ` : `
+
+                        <small>✓ Déjà lue</small>
+
+                    `}
+
+                </div>
+
+            `;
+
+        }).join("");
+
+    } catch (error) {
+
+        console.error(
+            "Erreur notifications :",
+            error
+        );
+
+        zone.innerHTML = `
+
+            <div class="message-info message-erreur">
+
+                Impossible de charger les notifications :
+
+                ${echapper(error.message)}
+
+            </div>
+
+        `;
+
+    } finally {
+
+        chargementNotifications = false;
+
+    }
+
+}
+
+
+async function marquerNotificationCommeLue(notificationId) {
+
+    try {
+
+        const { error } = await supabaseClient
+            .from("community_notifications")
+            .update({
+
+                is_read: true
+
+            })
+            .eq("id", notificationId)
+            .eq("user_id", utilisateur.id);
+
+        if (error) throw error;
+
+        await chargerNotifications();
+
+    } catch (error) {
+
+        console.error(
+            "Erreur notification :",
+            error
+        );
+
+        alert(
+            "Impossible de modifier la notification : " +
+            error.message
+        );
+
+    }
+
+}
+
+
+async function toutMarquerCommeLu() {
+
+    try {
+
+        const { error } = await supabaseClient
+            .from("community_notifications")
+            .update({
+
+                is_read: true
+
+            })
+            .eq("user_id", utilisateur.id)
+            .eq("is_read", false);
+
+        if (error) throw error;
+
+        await chargerNotifications();
+
+    } catch (error) {
+
+        console.error(
+            "Erreur notifications :",
+            error
+        );
+
+        alert(
+            "Impossible de marquer les notifications comme lues : " +
+            error.message
+        );
+
+    }
+
+}
+
+
+/* =====================================
+   INITIALISATION
+===================================== */
+
+async function initialiserCommunaute() {
+
+    try {
+
+        await chargerParametresSite();
+
+        const connecte = await verifierConnexion();
+
+        if (!connecte) return;
+
+        await Promise.all([
+
+            chargerPublications(),
+
+            chargerNotifications()
+
+        ]);
+
+        if (minuterieNotifications) {
+
+            clearInterval(minuterieNotifications);
+
+        }
+
+        if (minuteriePublications) {
+
+            clearInterval(minuteriePublications);
+
+        }
+
+        /* Actualisation des notifications */
+
+        minuterieNotifications = setInterval(() => {
+
+            chargerNotifications();
+
+        }, 15000);
+
+
+        /* Actualisation des publications */
+
+        minuteriePublications = setInterval(() => {
+
+            if (!modificationEnCours()) {
+
+                chargerPublications();
+
+            }
+
+        }, 30000);
+
+    } catch (error) {
+
+        console.error(
+            "Erreur initialisation communauté :",
+            error
+        );
+
+        afficherMessage(
+            "publications",
+            "Une erreur est survenue : " + error.message,
+            true
+        );
+
+    }
+
+}
+
+
+/* =====================================
+   NETTOYAGE
+===================================== */
+
+window.addEventListener("beforeunload", () => {
+
+    if (minuterieNotifications) {
+
+        clearInterval(minuterieNotifications);
+
+    }
+
+    if (minuteriePublications) {
+
+        clearInterval(minuteriePublications);
+
+    }
+
+});
+
+
+/* =====================================
+   DÉMARRAGE
+===================================== */
+
+initialiserCommunaute();
+
+</script>
+
+</body>
+</html>

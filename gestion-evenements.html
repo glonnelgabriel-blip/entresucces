@@ -1,0 +1,559 @@
+<!DOCTYPE html><html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestion des événements | ENTRESUCCES</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
+:root{
+    --navy:#101d35;
+    --gold:#d6aa45;
+    --bg:#f4f6fa;
+}
+
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:var(--bg);
+    color:#222;
+}
+
+header{
+    background:var(--navy);
+    color:white;
+    text-align:center;
+    padding:25px;
+}
+
+header h2{color:var(--gold);margin:0}
+
+.container{
+    max-width:950px;
+    margin:30px auto;
+    padding:15px;
+}
+
+.box{
+    background:white;
+    padding:24px;
+    border-radius:12px;
+    margin-bottom:22px;
+    box-shadow:0 3px 12px #00000010;
+}
+
+h3{color:var(--navy)}
+
+label{
+    display:block;
+    margin-top:15px;
+    font-weight:bold;
+}
+
+input,textarea{
+    width:100%;
+    padding:13px;
+    margin-top:7px;
+    border:1px solid #ddd;
+    border-radius:7px;
+    font-size:15px;
+}
+
+textarea{
+    min-height:130px;
+    resize:vertical;
+}
+
+button{
+    border:0;
+    padding:12px 17px;
+    border-radius:7px;
+    background:var(--gold);
+    color:var(--navy);
+    font-weight:bold;
+    cursor:pointer;
+    margin-top:15px;
+}
+
+button:disabled{
+    opacity:.6;
+    cursor:not-allowed;
+}
+
+.delete{
+    background:#b83232;
+    color:white;
+    margin-left:5px;
+}
+
+.cancel{background:#ddd}
+
+.card{
+    border:1px solid #eee;
+    padding:18px;
+    border-radius:9px;
+    margin-top:15px;
+}
+
+.card h4{color:var(--navy)}
+
+.date{
+    color:#a77b16;
+    font-weight:bold;
+}
+
+.message{
+    text-align:center;
+    padding:18px;
+    color:#555;
+}
+
+a{color:#a77b16}
+
+footer{
+    background:var(--navy);
+    color:white;
+    text-align:center;
+    padding:22px;
+}
+</style></head><body><header>
+    <h2>ENTRESUCCES</h2>
+    <p>Administration — Gestion des événements</p>
+</header><main class="container"><div class="box">
+
+    <h3>📅 Publier un nouvel événement</h3>
+
+    <form id="eventForm">
+
+        <input type="hidden" id="eventId">
+
+        <label>Titre de l'événement</label>
+        <input
+            type="text"
+            id="titre"
+            placeholder="Ex : Conférence sur l'entrepreneuriat"
+            required
+        >
+
+        <label>Description</label>
+        <textarea
+            id="description"
+            placeholder="Présentez votre événement..."
+            required
+        ></textarea>
+
+        <label>Date et heure de l'événement</label>
+        <input type="datetime-local" id="date" required>
+
+        <button type="submit" id="saveBtn">
+            Publier l'événement
+        </button>
+
+        <button
+            type="button"
+            class="cancel"
+            id="cancelBtn"
+            style="display:none"
+            onclick="annulerModification()"
+        >
+            Annuler
+        </button>
+
+    </form>
+
+    <p id="message" class="message"></p>
+
+</div>
+
+<div class="box">
+
+    <h3>📋 Événements publiés</h3>
+
+    <div id="liste" class="message">
+        Chargement...
+    </div>
+
+</div>
+
+<div class="box">
+    <a href="admin.html">← Retour à l'administration</a>
+    <br><br>
+    <a href="evenements.html">Voir les événements publics →</a>
+</div>
+
+</main><footer>
+    ENTRESUCCES — Grandir ensemble avant d'entreprendre.
+</footer><script>
+
+const SUPABASE_URL =
+"https://eqorqrlulfomtbysprqm.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_pKZjoNv7KRpchSoQ-hy9hQ_aAeMOOT0";
+
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const form = document.getElementById("eventForm");
+const message = document.getElementById("message");
+const liste = document.getElementById("liste");
+
+async function verifierAdmin(){
+
+    const {data,error} = await client.auth.getUser();
+
+    if(error || !data.user){
+        window.location.href="connexion.html";
+        return false;
+    }
+
+    const {data:profil,error:erreur} = await client
+        .from("profiles")
+        .select("role")
+        .eq("id",data.user.id)
+        .single();
+
+    if(erreur || !profil || profil.role !== "admin"){
+
+        document.body.innerHTML =
+        "<h2 style='text-align:center;margin-top:80px'>Accès réservé à l'administration.</h2>";
+
+        return false;
+    }
+
+    return true;
+}
+
+
+// NOTIFICATION AUTOMATIQUE D'UN NOUVEL ÉVÉNEMENT
+async function envoyerNotificationNouvelEvenement(evenement){
+
+    const titre = "📅 Nouvel événement ENTRESUCCES !";
+
+    const dateEvenement = evenement.event_date
+        ? new Date(evenement.event_date).toLocaleString("fr-FR")
+        : "Date à confirmer";
+
+    const contenu =
+        "Découvrez notre nouvel événement : " +
+        evenement.title +
+        ". Date : " +
+        dateEvenement +
+        ". Retrouvez les détails sur ENTRESUCCES.";
+
+    try{
+
+        const {data,error} = await client.functions.invoke(
+            "send-web-push",
+            {
+                body:{
+                    title:titre,
+                    message:contenu,
+                    target_url:"evenements.html"
+                }
+            }
+        );
+
+        if(error){
+
+            console.error("Erreur notification :",error);
+
+            return {
+                success:false,
+                message:error.message
+            };
+        }
+
+        console.log("Résultat notification :",data);
+
+        return {
+            success:true,
+            sent:data?.sent ?? 0,
+            failed:data?.failed ?? 0
+        };
+
+    }catch(error){
+
+        console.error("Erreur notification :",error);
+
+        return {
+            success:false,
+            message:error.message
+        };
+    }
+}
+
+
+async function chargerEvenements(){
+
+    liste.textContent = "Chargement...";
+
+    const {data,error} = await client
+        .from("events")
+        .select("*")
+        .order("event_date",{ascending:true});
+
+    if(error){
+        liste.textContent = "Erreur : "+error.message;
+        console.error(error);
+        return;
+    }
+
+    if(!data || data.length === 0){
+        liste.textContent = "Aucun événement publié pour le moment.";
+        return;
+    }
+
+    liste.innerHTML = "";
+
+    data.forEach(evenement=>{
+
+        const carte = document.createElement("div");
+        carte.className = "card";
+
+        const titre = document.createElement("h4");
+        titre.textContent = evenement.title;
+
+        const date = document.createElement("p");
+        date.className = "date";
+
+        date.textContent = evenement.event_date
+            ? "📅 "+new Date(evenement.event_date).toLocaleString("fr-FR")
+            : "Date non définie";
+
+        const description = document.createElement("p");
+        description.textContent = evenement.description || "";
+
+        const modifier = document.createElement("button");
+        modifier.textContent = "Modifier";
+        modifier.onclick = ()=>modifierEvenement(evenement);
+
+        const supprimer = document.createElement("button");
+        supprimer.textContent = "Supprimer";
+        supprimer.className = "delete";
+        supprimer.onclick = ()=>supprimerEvenement(evenement.id);
+
+        carte.append(
+            titre,
+            date,
+            description,
+            modifier,
+            supprimer
+        );
+
+        liste.appendChild(carte);
+    });
+}
+
+
+form.addEventListener("submit",async function(e){
+
+    e.preventDefault();
+
+    const id = document.getElementById("eventId").value;
+
+    const dateSaisie = document.getElementById("date").value;
+
+    if(!dateSaisie){
+        message.textContent = "Veuillez choisir la date et l'heure.";
+        return;
+    }
+
+    const dateConvertie = new Date(dateSaisie);
+
+    if(isNaN(dateConvertie.getTime())){
+        message.textContent = "La date saisie est invalide.";
+        return;
+    }
+
+    const evenement = {
+        title:document.getElementById("titre").value.trim(),
+        description:document.getElementById("description").value.trim(),
+        event_date:dateConvertie.toISOString()
+    };
+
+    if(!evenement.title || !evenement.description){
+        message.textContent = "Veuillez remplir tous les champs.";
+        return;
+    }
+
+    const bouton = document.getElementById("saveBtn");
+
+    bouton.disabled = true;
+    bouton.textContent = "Enregistrement...";
+    message.textContent = "";
+
+    try{
+
+        let resultat;
+
+        if(id){
+
+            // MODIFICATION : aucune notification
+            resultat = await client
+                .from("events")
+                .update(evenement)
+                .eq("id",id);
+
+        }else{
+
+            // NOUVEL ÉVÉNEMENT
+            resultat = await client
+                .from("events")
+                .insert(evenement)
+                .select()
+                .single();
+
+        }
+
+        if(resultat.error){
+
+            console.error(resultat.error);
+
+            message.textContent = "Erreur : "+resultat.error.message;
+
+            return;
+        }
+
+        if(!id){
+
+            // L'événement est enregistré avant l'envoi du push.
+            message.textContent =
+                "Événement publié ! Envoi de la notification...";
+
+            const notification =
+                await envoyerNotificationNouvelEvenement(resultat.data);
+
+            if(notification.success){
+
+                message.textContent =
+                    "✅ Événement publié avec succès ! " +
+                    "Notifications envoyées : " + notification.sent +
+                    " | Échecs : " + notification.failed;
+
+            }else{
+
+                message.textContent =
+                    "✅ Événement publié avec succès ! " +
+                    "Mais l'envoi de la notification a échoué. " +
+                    "L'événement reste bien enregistré.";
+
+            }
+
+        }else{
+
+            message.textContent = "Événement modifié avec succès !";
+
+        }
+
+        form.reset();
+
+        document.getElementById("eventId").value = "";
+        document.getElementById("cancelBtn").style.display = "none";
+
+        await chargerEvenements();
+
+    }catch(error){
+
+        console.error(error);
+
+        message.textContent =
+            "Une erreur est survenue : "+error.message;
+
+    }finally{
+
+        bouton.disabled = false;
+
+        bouton.textContent =
+            document.getElementById("eventId").value
+            ? "Enregistrer les modifications"
+            : "Publier l'événement";
+
+    }
+
+});
+
+
+function modifierEvenement(evenement){
+
+    document.getElementById("eventId").value = evenement.id;
+
+    document.getElementById("titre").value =
+        evenement.title || "";
+
+    document.getElementById("description").value =
+        evenement.description || "";
+
+    if(evenement.event_date){
+
+        const date = new Date(evenement.event_date);
+
+        const decalage = date.getTimezoneOffset()*60000;
+
+        document.getElementById("date").value =
+            new Date(date.getTime()-decalage)
+            .toISOString()
+            .slice(0,16);
+    }
+
+    document.getElementById("saveBtn").textContent =
+        "Enregistrer les modifications";
+
+    document.getElementById("cancelBtn").style.display =
+        "inline-block";
+
+    message.textContent = "";
+
+    window.scrollTo({top:0,behavior:"smooth"});
+}
+
+
+function annulerModification(){
+
+    form.reset();
+
+    document.getElementById("eventId").value = "";
+
+    document.getElementById("saveBtn").textContent =
+        "Publier l'événement";
+
+    document.getElementById("cancelBtn").style.display =
+        "none";
+
+    message.textContent = "";
+}
+
+
+async function supprimerEvenement(id){
+
+    if(!confirm("Voulez-vous vraiment supprimer cet événement ?")){
+        return;
+    }
+
+    const {error} = await client
+        .from("events")
+        .delete()
+        .eq("id",id);
+
+    if(error){
+        alert("Erreur : "+error.message);
+        return;
+    }
+
+    alert("Événement supprimé avec succès !");
+
+    chargerEvenements();
+}
+
+
+(async()=>{
+
+    if(await verifierAdmin()){
+        chargerEvenements();
+    }
+
+})();
+
+</script></body>
+</html>

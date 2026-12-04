@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Tontine entrepreneuriale | ENTRESUCCES</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --primaire: #10264a;
+    --secondaire: #d4af37;
+    --fond: #f4f6fa;
+    --blanc: #ffffff;
+    --texte: #263238;
+    --vert: #198754;
+    --rouge: #dc3545;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--fond);
+    color: var(--texte);
+}
+
+header {
+    background: var(--primaire);
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0;
+    color: var(--secondaire);
+}
+
+header p {
+    margin-bottom: 0;
+}
+
+nav {
+    background: white;
+    padding: 12px;
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    border-bottom: 1px solid #ddd;
+}
+
+nav a {
+    color: var(--primaire);
+    text-decoration: none;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 15px;
+}
+
+.card {
+    background: white;
+    padding: 18px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+}
+
+h2, h3 {
+    color: var(--primaire);
+}
+
+button {
+    background: var(--primaire);
+    color: white;
+    border: none;
+    padding: 11px 15px;
+    border-radius: 7px;
+    cursor: pointer;
+    margin: 4px 2px;
+}
+
+button:hover {
+    opacity: .9;
+}
+
+button.gold {
+    background: var(--secondaire);
+    color: #222;
+}
+
+button.green {
+    background: var(--vert);
+}
+
+button.red {
+    background: var(--rouge);
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    margin: 7px 0 12px;
+    font-size: 15px;
+}
+
+textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+label {
+    font-weight: bold;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+}
+
+.stat {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    border-left: 5px solid var(--secondaire);
+}
+
+.stat strong {
+    display: block;
+    font-size: 24px;
+    color: var(--primaire);
+    margin-top: 8px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    background: #eee;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.success {
+    background: #d1e7dd;
+    color: #0f5132;
+}
+
+.warning {
+    background: #fff3cd;
+    color: #664d03;
+}
+
+.danger {
+    background: #f8d7da;
+    color: #842029;
+}
+
+.item {
+    border: 1px solid #ddd;
+    padding: 13px;
+    border-radius: 9px;
+    margin: 10px 0;
+}
+
+.item p {
+    margin: 7px 0;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.message {
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 7px;
+    display: none;
+}
+
+.message.ok {
+    display: block;
+    background: #d1e7dd;
+    color: #0f5132;
+}
+
+.message.error {
+    display: block;
+    background: #f8d7da;
+    color: #842029;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #666;
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid #eee;
+    margin: 20px 0;
+}
+
+.small {
+    font-size: 13px;
+    color: #666;
+}
+
+@media(max-width:600px) {
+    header {
+        padding: 16px 10px;
+    }
+
+    .container {
+        padding: 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>ENTRESUCCES</h1>
+    <p>Grandir ensemble avant d'entreprendre.</p>
+    <h2 style="color:white;">💰 Tontine entrepreneuriale</h2>
+</header>
+
+<nav>
+    <a href="index.html">Accueil</a>
+    <a href="espace-membre.html">Mon espace</a>
+    <a href="bibliotheque.html">Bibliothèque</a>
+    <a href="messagerie.html">Messagerie</a>
+    <a href="activites.html">Activités</a>
+    <a href="communaute.html">Communauté</a>
+</nav>
+
+<div class="container">
+
+    <div id="messageGlobal" class="message"></div>
+
+    <section class="card">
+        <h2>Bienvenue dans la tontine entrepreneuriale !</h2>
+
+        <p>
+            Unissons nos efforts, développons la solidarité
+            et avançons ensemble vers nos objectifs.
+        </p>
+
+        <p class="small">
+            Les cotisations et les distributions sont suivies
+            par l'administration. Les paiements sont vérifiés
+            manuellement.
+        </p>
+
+        <div id="identite">Chargement de votre compte...</div>
+        <button class="red" onclick="deconnexion()">Déconnexion</button>
+    </section>
+
+    <div class="grid">
+        <div class="stat">
+            Tontines disponibles
+            <strong id="nombreTontines">0</strong>
+        </div>
+
+        <div class="stat">
+            Mes participations
+            <strong id="nombreParticipations">0</strong>
+        </div>
+
+        <div class="stat">
+            Mes cotisations
+            <strong id="nombreCotisations">0</strong>
+        </div>
+    </div>
+
+    <section class="card">
+        <h2>🌍 Tontines disponibles</h2>
+        <button onclick="chargerTontines()">Actualiser</button>
+        <div id="listeTontines">Chargement...</div>
+    </section>
+
+    <section class="card">
+        <h2>👤 Mes tontines</h2>
+        <button onclick="chargerMesTontines()">Actualiser</button>
+        <div id="mesTontines">Chargement...</div>
+    </section>
+
+    <section class="card">
+        <h2>💳 Mes cotisations</h2>
+        <button onclick="chargerMesCotisations()">Actualiser</button>
+        <div id="mesCotisations">Chargement...</div>
+    </section>
+
+    <section class="card">
+        <h2>📤 Envoyer une preuve de paiement</h2>
+
+        <form id="formPaiement">
+            <label>Choisir une cotisation</label>
+            <select id="cotisationPaiement" required>
+                <option value="">Sélectionner une cotisation</option>
+            </select>
+
+            <label>Montant payé</label>
+            <input type="number" id="montantPaiement"
+                   min="1" step="0.01" required>
+
+            <label>Moyen de paiement</label>
+            <select id="moyenPaiement" required>
+                <option value="">Choisir</option>
+                <option value="M-Pesa">M-Pesa</option>
+                <option value="Airtel Money">Airtel Money</option>
+                <option value="Orange Money">Orange Money</option>
+                <option value="Afrimoney">Afrimoney</option>
+                <option value="Autre">Autre</option>
+            </select>
+
+            <label>Référence de transaction</label>
+            <input type="text" id="referencePaiement"
+                   placeholder="Référence de transaction">
+
+            <label>Lien de la preuve de paiement (facultatif)</label>
+            <input type="url" id="preuvePaiement"
+                   placeholder="https://...">
+
+            <button type="submit" class="green">
+                Envoyer le paiement
+            </button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>🎁 Mes distributions</h2>
+        <button onclick="chargerDistributions()">Actualiser</button>
+        <div id="mesDistributions">Chargement...</div>
+    </section>
+
+    <section class="card">
+        <h2>📢 Mes notifications</h2>
+        <div id="mesNotifications">Chargement...</div>
+    </section>
+
+    <section class="card">
+        <h2>🛡️ Réclamation</h2>
+
+        <form id="formReclamation">
+            <label>Tontine concernée</label>
+            <select id="tontineReclamation" required>
+                <option value="">Choisir une tontine</option>
+            </select>
+
+            <label>Objet</label>
+            <input type="text" id="objetReclamation"
+                   required maxlength="150">
+
+            <label>Votre message</label>
+            <textarea id="texteReclamation"
+                      required maxlength="3000"></textarea>
+
+            <button type="submit">Envoyer ma réclamation</button>
+        </form>
+
+        <div id="mesReclamations"></div>
+    </section>
+
+    <!-- ADMINISTRATION -->
+
+    <section id="administration" class="hidden">
+
+        <div class="card">
+            <h2>⚙️ Administration de la tontine</h2>
+            <span class="badge success">Administrateur</span>
+            <p>Bienvenue dans votre espace de gestion.</p>
+        </div>
+
+        <div class="card">
+            <h2>➕ Créer une tontine</h2>
+
+            <form id="formTontine">
+
+                <label>Nom de la tontine</label>
+                <input type="text" id="nomTontine"
+                       required maxlength="150">
+
+                <label>Description</label>
+                <textarea id="descriptionTontine"></textarea>
+
+                <label>Montant de cotisation</label>
+                <input type="number" id="montantTontine"
+                       min="1" step="0.01" required>
+
+                <label>Devise</label>
+                <select id="deviseTontine">
+                    <option value="CDF">Franc congolais (CDF)</option>
+                    <option value="USD">Dollar américain (USD)</option>
+                </select>
+
+                <label>Fréquence</label>
+                <select id="frequenceTontine" required>
+                    <option value="weekly">Hebdomadaire</option>
+                    <option value="daily">Journalière</option>
+                    <option value="biweekly">Toutes les deux semaines</option>
+                    <option value="monthly">Mensuelle</option>
+                </select>
+
+                <label>Nombre maximum de membres</label>
+                <input type="number" id="maximumMembres"
+                       min="2" max="500" required>
+
+                <label>Date de début prévue</label>
+                <input type="date" id="dateDebut">
+
+                <label>Règlement de la tontine</label>
+                <textarea id="reglementTontine"
+                          placeholder="Conditions, retards, abandons, remboursements..."></textarea>
+
+                <button type="submit" class="gold">
+                    Créer la tontine
+                </button>
+
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>📋 Gestion des tontines</h2>
+            <div id="adminTontines"></div>
+        </div>
+
+        <div class="card">
+            <h2>👥 Gestion des participants</h2>
+
+            <label>Choisir une tontine</label>
+            <select id="tontineGestionMembres"
+                    onchange="chargerMembresAdmin()">
+                <option value="">Sélectionner</option>
+            </select>
+
+            <div id="listeMembresAdmin"></div>
+        </div>
+
+        <div class="card">
+            <h2>📅 Ajouter une cotisation</h2>
+
+            <form id="formNouvelleCotisation">
+
+                <label>Participant</label>
+                <select id="membreCotisation" required>
+                    <option value="">Choisir un participant</option>
+                </select>
+
+                <label>Montant</label>
+                <input type="number" id="montantNouvelleCotisation"
+                       min="1" step="0.01" required>
+
+                <label>Date limite</label>
+                <input type="date" id="dateLimiteCotisation"
+                       required>
+
+                <button type="submit">Créer la cotisation</button>
+
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>✅ Vérification des paiements</h2>
+            <div id="paiementsAdmin"></div>
+        </div>
+
+        <div class="card">
+            <h2>💰 Organiser une distribution</h2>
+
+            <form id="formDistribution">
+
+                <label>Participant bénéficiaire</label>
+                <select id="beneficiaireDistribution" required>
+                    <option value="">Choisir un participant</option>
+                </select>
+
+                <label>Montant à distribuer</label>
+                <input type="number" id="montantDistribution"
+                       min="1" step="0.01" required>
+
+                <label>Date prévue</label>
+                <input type="date" id="dateDistribution">
+
+                <button type="submit">Programmer la distribution</button>
+
+            </form>
+
+            <div id="distributionsAdmin"></div>
+        </div>
+
+        <div class="card">
+            <h2>📝 Réclamations des membres</h2>
+            <div id="reclamationsAdmin"></div>
+        </div>
+
+    </section>
+
+</div>
+
+<footer>
+    <strong>ENTRESUCCES</strong><br>
+    Grandir ensemble avant d'entreprendre.<br>
+    entresucces@gmail.com
+</footer>
+
+<script>
+/* =====================================
+   CONFIGURATION SUPABASE
+===================================== */
+
+const SUPABASE_URL =
+"https://eqorqrlulfomtbysprqm.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_PkZjoNv7KRpchSoQ-hy9hQ_aAeMOOT0";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let utilisateur = null;
+let administrateur = false;
+let mesCotisationsData = [];
+let mesTontinesData = [];
+let tontinesData = [];
+
+
+/* =====================================
+   OUTILS
+===================================== */
+
+function afficherMessage(texte, type = "ok") {
+    const element = document.getElementById("messageGlobal");
+
+    element.textContent = texte;
+    element.className = "message " + type;
+
+    window.scrollTo({top: 0, behavior: "smooth"});
+
+    setTimeout(() => {
+        element.className = "message";
+    }, 6000);
+}
+
+function echapper(texte) {
+    return String(texte ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[c]);
+}
+
+function dateFormat(date) {
+    if (!date) return "Non définie";
+
+    return new Date(date + (String(date).length === 10 ? "T00:00:00" : ""))
+        .toLocaleDateString("fr-FR");
+}
+
+function montantFormat(montant, devise = "CDF") {
+    return Number(montant || 0).toLocaleString("fr-FR") +
+        " " + devise;
+}
+
+function statutBadge(statut) {
+    const classes = {
+        pending: "warning",
+        approved: "success",
+        paid: "success",
+        rejected: "danger",
+        open: "success",
+        active: "success",
+        full: "warning",
+        completed: "success",
+        cancelled: "danger",
+        scheduled: "warning",
+        late: "danger",
+        processing: "warning",
+        resolved: "success"
+    };
+
+    return `<span class="badge ${classes[statut] || ""}">
+        ${echapper(statut)}
+    </span>`;
+}
+
+async function verifierErreur(resultat) {
+    if (resultat.error) {
+        console.error(resultat.error);
+        throw resultat.error;
+    }
+
+    return resultat.data;
+}
+
+
+/* =====================================
+   INITIALISATION
+===================================== */
+
+async function initialiser() {
+    try {
+        const {data, error} =
+            await supabaseClient.auth.getSession();
+
+        if (error) throw error;
+
+        if (!data.session) {
+            afficherMessage(
+                "Veuillez vous connecter pour accéder à la tontine.",
+                "error"
+            );
+
+            setTimeout(() => {
+                window.location.href = "connexion.html";
+            }, 2000);
+
+            return;
+        }
+
+        utilisateur = data.session.user;
+
+        let nom = utilisateur.email || "Membre";
+
+        const profil = await supabaseClient
+            .from("profiles")
+            .select("full_name")
+            .eq("id", utilisateur.id)
+            .maybeSingle();
+
+        if (!profil.error && profil.data?.full_name) {
+            nom = profil.data.full_name;
+        }
+
+        document.getElementById("identite").innerHTML =
+            "Connecté : <strong>" + echapper(nom) + "</strong>";
+
+        const adminResult = await supabaseClient
+            .from("tontine_admins")
+            .select("user_id")
+            .eq("user_id", utilisateur.id)
+            .maybeSingle();
+
+        if (adminResult.error) {
+            throw adminResult.error;
+        }
+
+        administrateur = !!adminResult.data;
+
+        if (administrateur) {
+            document.getElementById("administration")
+                .classList.remove("hidden");
+        }
+
+        await Promise.all([
+            chargerTontines(),
+            chargerMesTontines(),
+            chargerMesCotisations(),
+            chargerDistributions(),
+            chargerNotifications(),
+            chargerReclamations()
+        ]);
+
+        if (administrateur) {
+            await chargerAdministration();
+        }
+
+    } catch (erreur) {
+        console.error(erreur);
+        afficherMessage(
+            "Erreur de chargement : " + erreur.message,
+            "error"
+        );
+    }
+}
+
+
+/* =====================================
+   DÉCONNEXION
+===================================== */
+
+async function deconnexion() {
+    const {error} = await supabaseClient.auth.signOut();
+
+    if (error) {
+        afficherMessage(error.message, "error");
+        return;
+    }
+
+    window.location.href = "connexion.html";
+}
+
+
+/* =====================================
+   TONTINES DISPONIBLES
+===================================== */
+
+async function chargerTontines() {
+    try {
+        let requete = supabaseClient
+            .from("tontines")
+            .select("*")
+            .order("created_at", {ascending: false});
+
+        if (!administrateur) {
+            requete = requete.eq("status", "open");
+        }
+
+        const data = await verifierErreur(await requete);
+
+        tontinesData = data || [];
+
+        document.getElementById("nombreTontines").textContent =
+            tontinesData.length;
+
+        const conteneur = document.getElementById("listeTontines");
+
+        if (!data || data.length === 0) {
+            conteneur.innerHTML =
+                "<p>Aucune tontine disponible pour le moment.</p>";
+            return;
+        }
+
+        conteneur.innerHTML = data.map(t => `
+            <div class="item">
+                <h3>${echapper(t.name)}</h3>
+
+                <p>${echapper(t.description || "Aucune description.")}</p>
+
+                <p><strong>Cotisation :</strong>
+                ${montantFormat(t.contribution_amount, t.currency)}</p>
+
+                <p><strong>Fréquence :</strong>
+                ${echapper(t.frequency)}</p>
+
+                <p><strong>Participants maximum :</strong>
+                ${t.max_members}</p>
+
+                <p><strong>Début :</strong>
+                ${dateFormat(t.start_date)}</p>
+
+                <p>${statutBadge(t.status)}</p>
+
+                ${
+                    t.status === "open" && !administrateur
+                    ? `<button onclick="rejoindreTontine('${t.id}')">
+                        Demander à rejoindre
+                       </button>`
+                    : ""
+                }
+
+            </div>
+        `).join("");
+
+        remplirSelectsTontines();
+
+    } catch (erreur) {
+        afficherMessage(
+            "Impossible de charger les tontines : " + erreur.message,
+            "error"
+        );
+    }
+}
+
+
+/* =====================================
+   REJOINDRE UNE TONTINE
+===================================== */
+
+async function rejoindreTontine(id) {
+    if (!confirm("Confirmer votre demande d'inscription ?")) return;
+
+    try {
+        const resultat = await supabaseClient
+            .from("tontine_members")
+            .insert({
+                tontine_id: id,
+                user_id: utilisateur.id,
+                status: "pending",
+                passage_order: null
+            });
+
+        if (resultat.error) throw resultat.error;
+
+        afficherMessage(
+            "Votre demande d'inscription a été envoyée."
+        );
+
+        await chargerMesTontines();
+
+    } catch (erreur) {
+        afficherMessage(
+            "Inscription impossible : " + erreur.message,
+            "error"
+        );
+    }
+}
+
+
+/* =====================================
+   MES TONTINES
+===================================== */
+
+async function chargerMesTontines() {
+    try {
+        const data = await verifierErreur(
+            await supabaseClient
+                .from("tontine_members")
+                .select("*")
+                .eq("user_id", utilisateur.id)
+                .order("joined_at", {ascending: false})
+        );
+
+        mesTontinesData = data || [];
+
+        document.getElementById("nombreParticipations").textContent =
+            data.length;
+
+        const conteneur = document.getElementById("mesTontines");
+
+        if (!data.length) {
+            conteneur.innerHTML =
+                "<p>Vous ne participez à aucune tontine pour le moment.</p>";
+            remplirSelectsTontines();
+            return;
+        }
+
+        const ids = data.map(m => m.tontine_id);
+
+        const tontines = await verifierErreur(
+            await supabaseClient
+                .from("tontines")
+                .select("*")
+                .in("id", ids)
+        );
+
+        conteneur.innerHTML = data.map(m => {
+            const t = tontines.find(x => x.id === m.tontine_id);
+
+            return `
+                <div class="item">
+                    <h3>${echapper(t?.name || "Tontine")}</h3>
+
+                    <p>Statut : ${statutBadge(m.status)}</p>
+
+                    <p>Ordre de passage :
+                    ${m.passage_order || "En attente de validation"}</p>
+
+                    <p>Date d'inscription :
+                    ${dateFormat(m.joined_at)}</p>
+                </div>
+            `;
+        }).join("");
+
+        remplirSelectsTontines();
+
+    } catch (erreur) {
+        console.error(erreur);
+        document.getElementById("mesTontines").textContent =
+            "Erreur : " + erreur.message;
+    }
+}
+
+
+/* =====================================
+   SÉLECTEURS DES TONTINES
+===================================== */
+
+function remplirSelectsTontines() {
+    const select = document.getElementById("tontineReclamation");
+
+    const options = mesTontinesData.map(m => {
+        const t = tontinesData.find(x => x.id === m.tontine_id);
+
+        return `<option value="${m.tontine_id}">
+            ${echapper(t?.name || "Tontine")}
+        </option>`;
+    }).join("");
+
+    select.innerHTML =
+        '<option value="">Choisir une tontine</option>' + options;
+}
+
+
+/* =====================================
+   MES COTISATIONS
+===================================== */
+
+async function chargerMesCotisations() {
+    try {
+        const membres = await verifierErreur(
+            await supabaseClient
+                .from("tontine_members")
+                .select("id")
+                .eq("user_id", utilisateur.id)
+        );
+
+        if (!membres.length) {
+            document.getElementById("mesCotisations").innerHTML =
+                "<p>Aucune cotisation enregistrée.</p>";
+
+            document.getElementById("cotisationPaiement").innerHTML =
+                '<option value="">Aucune cotisation</option>';
+
+            return;
+        }
+
+        const ids = membres.map(m => m.id);
+
+        const data = await verifierErreur(
+            await supabaseClient
+                .from("tontine_contributions")
+                .select("*")
+                .in("member_id", ids)
+                .order("due_date", {ascending: true})
+        );
+
+        mesCotisationsData = data || [];
+
+        document.getElementById("nombreCotisations").textContent =
+            data.length;
+
+        const tontineIds = [
+            ...new Set(mesTontinesData.map(m => m.tontine_id))
+        ];
+
+        let tontines = [];
+
+        if (tontineIds.length) {
+            tontines = await verifierErreur(
+                await supabaseClient
+                    .from("tontines")
+                    .select("id,name,currency")
+                    .in("id", tontineIds)
+            );
+        }
+
+        document.getElementById("mesCotisations").innerHTML =
+            data.length
+            ? data.map(c => {
+                const membre = membres.find(m => m.id === c.member_id);
+                const tontine = tontines.find(t =>
+                    t.id === membre?.tontine_id
+                );
+
+                return `
+                    <div class="item">
+                        <p><strong>Tontine :</strong>
+                        ${echapper(tontine?.name || "Tontine")}</p>
+
+                        <p><strong>Montant :</strong>
+                        ${montantFormat(c.amount, tontine?.currency)}</p>
+
+                        <p><strong>Échéance :</strong>
+                        ${dateFormat(c.due_date)}</p>
+
+                        <p><strong>Statut :</strong>
+                        ${statutBadge(c.payment_status)}</p>
+                    </div>
+                `;
+            }).join("")
+            : "<p>Aucune cotisation enregistrée.</p>";
+
+        document.getElementById("cotisationPaiement").innerHTML =
+            '<option value="">Sélectionner une cotisation</option>' +
+            data.filter(c => c.payment_status !== "paid").map(c => `
+                <option value="${c.id}" data-amount="${c.amount}">
+                    ${montantFormat(c.amount)} — ${dateFormat(c.due_date)}
+                </option>
+            `).join("");
+
+    } catch (erreur) {
+        afficherMessage(
+            "Erreur cotisations : " + erreur.message,
+            "error"
+        );
+    }
+}
+
+
+/* =====================================
+   ENVOI D'UN PAIEMENT
+===================================== */
+
+document.getElementById("formPaiement")
+.addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const contributionId =
+        document.getElementById("cotisationPaiement").value;
+
+    const montant =
+        Number(document.getElementById("montantPaiement").value);
+
+    const methode =
+        document.getElementById("moyenPaiement").value;
+
+    const reference =
+        document.getElementById("referencePaiement").value.trim();
+
+    const preuve =
+        document.getElementById("preuvePaiement").value.trim();
+
+    const cotisation = mesCotisationsData.find(
+        c => c.id === contributionId
+    );
+
+    if (!cotisation) {
+        afficherMessage("Cotisation introuvable.", "error");
+        return;
+    }
+
+    if (montant !== Number(cotisation.amount)) {
+        afficherMessage(
+            "Le montant doit correspondre à celui de la cotisation.",
+            "error"
+        );
+        return;
+    }
+
+    if (!reference) {
+        afficherMessage(
+            "Veuillez saisir la référence de transaction.",
+            "error"
+        );
+        return;
+    }
+
+    try {
+        const resultat = await supabaseClient
+            .from("tontine_payments")
+            .insert({
+                contribution_id: contributionId,
+                user_id: utilisateur.id,
+                payment_method: methode,
+                transaction_reference: reference,
+                proof_url: preuve || null,
+                amount: montant,
+                status: "pending"
+            });
+
+        if (resultat.error) throw resultat.error;
+
+        afficherMessage(
+            "Votre paiement a été transmis pour vérification."
+        );
+
+        this.reset();
+
+    } catch (erreur) {
+        afficherMessage(
+            "Erreur de paiement : " + erreur.message,
+            "error"
+        );
+    }
+});
+
+
+/* =====================================
+   MES DISTRIBUTIONS
+===================================== */
+
+async function chargerDistributions() {
+    try {
+        const membres = await verifierErreur(
+            await supabaseClient
+                .from("tontine_members")
+                .select("id")
+                .eq("user_id", utilisateur.id)
+        );
+
+        if (!membres.length) {
+            document.getElementById("mesDistributions").innerHTML =
+                "<p>Aucune distribution disponible.</p>";
+            return;
+        }
+
+        const ids = membres.map(m => m.id);
+
+        const data = await verifierErreur(
+            await supabaseClient
+                .from("tontine_distributions")
+                .select("*")
+                .in("member_id", ids)
+                .order("scheduled_date", {ascending: true})
+        );
+
+        document.getElementById("mesDistributions").innerHTML =
+            data.length
+            ? data.map(d => `
+                <div class="item">
+                    <p><strong>Montant :</strong>
+                    ${montantFormat(d.amount)}</p>
+
+                    <p><strong>Date prévue :</strong>
+                    ${dateFormat(d.scheduled_date)}</p>
+
+                    <p><strong>Date de paiement :</strong>
+                    ${dateFormat(d.payment_date)}</p>
+
+                    <p><strong>Statut :</strong>
+                    ${statutBadge(d.status)}</p>
+
+                    ${
+                        d.status === "paid"
+                        ? "<p>Distribution enregistrée comme payée.</p>"
+                        : ""
+                    }
+                </div>
+            `).join("")
+            : "<p>Aucune distribution disponible.</p>";
+
+    } catch (erreur) {
+        document.getElementById("mesDistributions").textContent =
+            "Erreur : " + erreur.message;
+    }
+}
+
+
+/* =====================================
+   NOTIFICATIONS
+===================================== */
+
+async function chargerNotifications() {
+    try {
+        const data = await verifierErreur(
+            await supabaseClient
+                .from("tontine_notifications")
+                .select("*")
+                .eq("user_id", utilisateur.id)
+                .order("created_at", {ascending: false})
+                .limit(30)
+        );
+
+        document.getElementById("mesNotifications").innerHTML =
+            data.length
+            ? data.map(n => `
+                <div class="item">
+                    <p>${echapper(n.message)}</p>
+                    <p class="small">
+                    ${new Date(n.created_at).toLocaleString("fr-FR")}
+                    </p>
+
+                    ${
+                        !n.is_read
+                        ? `<button onclick="marquerNotificationLue('${n.id}')">
+                            Marquer comme lue
+                           </button>`
+                        : '<span class="badge success">Lue</span>'
+                    }
+                </div>
+            `).join("")
+            : "<p>Aucune notification.</p>";
+
+    } catch (erreur) {
+        document.getElementById("mesNotifications").textContent =
+            "Erreur : " + erreur.message;
+    }
+}
+
+async function marquerNotificationLue(id) {
+    try {
+        const resultat = await supabaseClient
+            .from("tontine_notifications")
+            .update({is_read: true})
+            .eq("id", id)
+            .eq("user_id", utilisateur.id);
+
+        if (resultat.error) throw resultat.error;
+
+        await chargerNotifications();
+
+    } catch (erreur) {
+        afficherMessage(erreur.message, "error");
+    }
+}
+
+
+/* =====================================
+   RÉCLAMATIONS
+===================================== */
+
+document.getElementById("formReclamation")
+.addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    try {
+        const resultat = await supabaseClient
+            .from("tontine_complaints")
+            .insert({
+                tontine_id:
+                    document.getElementById("tontineReclamation").value,
+                user_id: utilisateur.id,
+                subject:
+                    document.getElementById("objetReclamation").value.trim(),
+                message:
+                    document.getElementById("texteReclamation").value.trim()
+            });
+
+        if (resultat.error) throw resultat.error;
+
+        afficherMessage("Votre réclamation a été envoyée.");
+        this.reset();
+
+        await chargerReclamations();
+
+    } catch (erreur) {
+        afficherMessage(
+            "Erreur : " + erreur.message,
+            "error"
+        );
+    }
+});
+
+async function chargerReclamations() {
+    try {
+        const resultat = await supabaseClient
+            .from("tontine_complaints")
+            .select("*")
+            .eq("user_id", utilisateur.id)
+            .order("created_at", {ascending: false});
+
+        if (resultat.error) throw resultat.error;
+
+        document.getElementById("mesReclamations").innerHTML =
+            resultat.data.length
+            ? resultat.data.map(r => `
+                <div class="item">
+                    <strong>${echapper(r.subject)}</strong>
+                    <p>${echapper(r.message)}</p>
+                    <p>${statutBadge(r.status)}</p>
+                    ${
+                        r.admin_response
+                        ? `<p><strong>Réponse :</strong>
+                           ${echapper(r.admin_response)}</p>`
+                        : ""
+                    }
+                </div>
+            `).join("")
+            : "<p>Aucune réclamation.</p>";
+
+    } catch (erreur) {
+        console.error(erreur);
+    }
+}
+
+
+/* =====================================
+   ADMINISTRATION
+===================================== */
+
+async function chargerAdministration() {
+    await Promise.all([
+        chargerAdminTontines(),
+        chargerPaiementsAdmin(),
+        chargerDistributionsAdmin(),
+        chargerReclamationsAdmin()
+    ]);
+}
+
+
+/* =====================================
+   CRÉER UNE TONTINE
+===================================== */
+
+document.getElementById("formTontine")
+.addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    if (!administrateur) return;
+
+    try {
+        const resultat = await supabaseClient
+            .from("tontines")
+            .insert({
+                name: document.getElementById("nomTontine").value.trim(),
+                description: document.getElementById("descriptionTontine").value.trim(),
+                contribution_amount: Number(
+                    document.getElementById("montantTontine").value
+                ),
+                currency: document.getElementById("deviseTontine").value,
+                frequency: document.getElementById("frequenceTontine").value,
+                max_members: Number(
+                    document.getElementById("maximumMembres").value
+                ),
+                start_date:
+                    document.getElementById("dateDebut").value || null,
+                rules:
+                    document.getElementById("reglementTontine").value.trim(),
+                status: "draft",
+                created_by: utilisateur.id
+            });
+
+        if (resultat.error) throw resultat.error;
+
+        afficherMessage(
+            "Tontine créée en brouillon. Vous pourrez l'ouvrir après vérification."
+        );
+
+        this.reset();
+
+        await chargerAdminTontines();
+
+    } catch (erreur) {
+        afficherMessage(
+            "Création impossible : " + erreur.message,
+            "error"
+        );
+    }
+});
+
+
+/* =====================================
+   ADMIN : LISTE DES TONTINES
+===================================== */
+
+async function chargerAdminTontines() {
+    try {
+        const data = await verifierErreur(
+            await supabaseClient
+                .from("tontines")
+                .select("*")
+                .order("created_at", {ascending: false})
+        );
+
+        const html = data.map(t => `
+            <div class="item">
+                <h3>${echapper(t.name)}</h3>
+
+                <p>${montantFormat(t.contribution_amount, t.currency)}</p>
+
+                <p>Statut : ${statutBadge(t.status)}</p>
+
+                <button onclick="changerStatutTontine('${t.id}','open')">
+                    Ouvrir
+                </button>
+
+                <button onclick="changerStatutTontine('${t.id}','active')">
+                    Activer
+                </button>
+
+                <button onclick="changerStatutTontine('${t.id}','completed')">
+                    Terminer
+                </button>
+
+                <button class="red"
+                    onclick="changerStatutTontine('${t.id}','cancelled')">
+                    Annuler
+                </button>
+            </div>
+        `).join("");
+
+        document.getElementById("adminTontines").innerHTML =
+            html || "<p>Aucune tontine.</p>";
+
+        const select1 =
+            document.getElementById("tontineGestionMembres");
+
+        const select2 =
+            document.getElementById("tontineReclamation");
+
+        select1.innerHTML =
+            '<option value="">Sélectionner une tontine</option>' +
+            data.map(t => `
+                <option value="${t.id}">${echapper(t.name)}</option>
+            `).join("");
+
+        tontinesData = data;
+
+        remplirSelectsTontines();
+
+    } catch (erreur) {
+        console.error(erreur);
+        afficherMessage(erreur.message, "error");
+    }
+}
+
+async function changerStatutTontine(id, statut) {
+    if (!confirm("Confirmer ce changement de statut ?")) return;
+
+    try {
+        const resultat = await supabaseClient
+            .from("tontines")
+            .update({status: statut})
+            .eq("id", id);
+
+        if (resultat.error) throw resultat.error;
+
+        afficherMessage("Statut de la tontine modifié.");
+
+        await chargerAdminTontines();
+        await chargerTontines();
+
+    } catch (erreur) {
+        afficherMessage(erreur.message, "error");
+    }
+}
+
+
+/* =====================================
+   ADMIN : MEMBRES
+===================================== */
+
+async function chargerMembresAdmin() {
+    const tontineId =
+        document.getElementById("tontineGestionMembres").value;
+
+    if (!tontineId) return;
+
+    try {
+        const membres = await verifierErreur(
+            await supabaseClient
+                .from("tontine_members")
+                .select("*")
+                .eq("tontine_id", tontineId)
+                .order("joined_at", {ascending: true})
+        );
+
+        const html = membres.map(m => `
+            <div class="item">
+                <p><strong>Identifiant :</strong>
+                ${echapper(m.user_id)}</p>
+
+                <p>Statut : ${statutBadge(m.status)}</p>
+
+                <p>Ordre : ${m.passage_order || "Non attribué"}</p>
+
+                ${
+                    m.status === "pending"
+                    ? `<button class="green"
+                        onclick="validerMembre('${m.id}','${tontineId}')">
+                        Accepter
+                       </button>
+                       <button class="red"
+                        onclick="rejeterMembre('${m.id}')">
+                        Refuser
+                       </button>`
+                    : ""
+                }
+            </div>
+        `).join("");
+
+        document.getElementById("listeMembresAdmin").innerHTML =
+            html || "<p>Aucun participant.</p>";
+
+        const select =
+            document.getElementById("membreCotisation");
+
+        const selectBeneficiaire =
+            document.getElementById("beneficiaireDistribution");
+
+        const options = membres
+            .filter(m => m.status === "approved")
+            .map(m => `
+                <option value="${m.id}">
+                    ${echapper(m.user_id)}
+                    — Passage ${m.passage_order || "non attribué"}
+                </option>
+            `).join("");
+
+        select.innerHTML =
+            '<option value="">Choisir un participant</option>' + options;
+
+        selectBeneficiaire.innerHTML =
+            '<option value="">Choisir un participant</option>' + options;
+
+    } catch (erreur) {
+        afficherMessage(
+            "Erreur de chargement des membres : " + erreur.message,
+            "error"
+        );
+    }
+}
+
+
+/* =====================================
+   VALIDER UN MEMBRE
+===================================== */
+
+async function validerMembre(id, tontineId) {
+    if (!confirm("Accepter ce participant ?")) return;
+
+    try {
+        const membres = await verifierErreur(
+            await supabaseClient
+                .from("tontine_members")
+                .select("passage_order")
+                .eq("tontine_id", tontineId)
+                .not("passage_order", "is", null)
+        );
+
+        const ordre = Math.max(
+            0,
+            ...membres.map(m => Number(m.passage_order || 0))
+        ) + 1;
+
+        const resultat = await supabaseClient
+            .from("tontine_members")
+            .update({
+                status: "approved",
+                passage_order: ordre
+            })
+            .eq("id", id);
+
+        if (resultat.error) throw resultat.error;
+
+        afficherMessage("Participant accepté. Ordre attribué : " + ordre);
+
+        await chargerMembresAdmin();
+
+    } catch (erreur) {
+        afficherMessage(erreur.message, "error");
+    }
+}
+
+async function rejeterMembre(id) {
+    if (!confirm("Refuser cette demande ?")) return;
+
+    try {
+        const resultat = await supabaseClient
+            .from("tontine_members")
+            .update({status: "rejected"})
+            .eq("id", id);
+
+        if (resultat.error) throw resultat.error;
+
+        afficherMessage("Demande refusée.");
+
+        await chargerMembresAdmin();
+
+    } catch (erreur) {
+        afficherMessage(erreur.message, "error");
+    }
+}
+
+
+/* =====================================
+   ADMIN : CRÉER UNE COTISATION
+===================================== */
+
+document.getElementById("formNouvelleCotisation")
+.addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const membreId =
+        document.getElementById("membreCotisation").value;
+
+    const membre = mesTontinesData.find(m => m.id === membreId);
+
+    try {
+        const membreResult = await supabaseClient
+            .from("tontine_members")
+            .select("tontine_id")
+            .eq("id", membreId)
+            .single();
+
+        if (membreResult.error) throw membreResult.error;
+
+        const resultat = await supabaseClient
+            .from("tontine_contributions")
+            .insert({
+                tontine_id: membreResult.data.tontine_id,
+                member_id: membreId,
+                amount: Number(
+                    document.getElementById("montantNouvelleCotisation").value
+                ),
+                due_date:
+                    document.getElementById("dateLimiteCotisation").value,
+                payment_status: "pending"
+            });
+
+        if (resultat.error) throw resultat.error;
+
+        afficherMessage("Cotisation créée.");
+
+        this.reset();
+
+    } catch (erreur) {
+        afficherMessage(erreur.message, "error");
+    }
+});
+
+
+/* =====================================
+   ADMIN : PAIEMENTS
+===================================== */
+
+async function chargerPaiementsAdmin() {
+    try {
+        const data = await verifierErreur(
+            await supabaseClient
+                .from("tontine_payments")
+                .select("*")
+                .order("created_at", {ascending: false})
+                .limit(100)
+        );
+
+        document.getElementById("paiementsAdmin").innerHTML =
+            data.length
+            ? data.map(p => `
+                <div class="item">
+                    <p><strong>Membre :</strong>
+                    ${echapper(p.user_id)}</p>
+
+                    <p><strong>Montant :</strong>
+                    ${montantFormat(p.amount)}</p>
+
+                    <p><strong>Moyen :</strong>
+                    ${echapper(p.payment_method)}</p>
+
+                    <p><strong>Référence :</strong>
+                    ${echapper(p.transaction_reference || "Non fournie")}</p>
+
+                    <p><strong>Preuve :</strong>
+                    ${
+                        p.proof_url
+                        ? `<a href="${echapper(p.proof_url)}"
+                             target="_blank" rel="noopener">Voir la preuve</a>`
+                        : "Aucune"
+                    }</p>
+
+                    <p>${statutBadge(p.status)}</p>
+
+                    ${
+                        p.status === "pending"
+                        ? `<button class="green"
+                            onclick="verifierPaiement('${p.id}','${p.contribution_id}','approved')">
+                            Valider
+                           </button>
+                           <button class="red"
+                            onclick="verifierPaiement('${p.id}','${p.contribution_id}','rejected')">
+                            Refuser
+                           </button>`
+                        : ""
+                    }
+                </div>
+            `).join("")
+            : "<p>Aucun paiement reçu.</p>";
+
+    } catch (erreur) {
+        document.getElementById("paiementsAdmin").textContent =
+            "Erreur : " + erreur.message;
+    }
+}
+
+async function verifierPaiement(id, contributionId, statut) {
+    if (!confirm("Confirmer cette décision ?")) return;
+
+    try {
+        const resultat = await supabaseClient
+            .from("tontine_payments")
+            .update({
+                status: statut,
+                verified_by: utilisateur.id,
+                verified_at: new Date().toISOString()
+            })
+            .eq("id", id);
+
+        if (resultat.error) throw resultat.error;
+
+        if (statut === "approved") {
+            const paiement = await supabaseClient
+                .from("tontine_payments")
+                .select("amount")
+                .eq("id", id)
+                .single();
+
+            if (paiement.error) throw paiement.error;
+
+            const contribution = await supabaseClient
+                .from("tontine_contributions")
+                .update({
+                    payment_status: "paid",
+                    verified_by: utilisateur.id,
+                    verified_at: new Date().toISOString()
+                })
+                .eq("id", contributionId);
+
+            if (contribution.error) throw contribution.error;
+        }
+
+        afficherMessage("Décision enregistrée.");
+
+        await chargerPaiementsAdmin();
+
+    } catch (erreur) {
+        afficherMessage(erreur.message, "error");
+    }
+}
+
+
+/* =====================================
+   ADMIN : DISTRIBUTIONS
+===================================== */
+
+document.getElementById("formDistribution")
+.addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const membreId =
+        document.getElementById("beneficiaireDistribution").value;
+
+    try {
+        const membre = await supabaseClient
+            .from("tontine_members")
+            .select("tontine_id")
+            .eq("id", membreId)
+            .single();
+
+        if (membre.error) throw membre.error;
+
+        const resultat = await supabaseClient
+            .from("tontine_distributions")
+            .insert({
+                tontine_id: membre.data.tontine_id,
+                member_id: membreId,
+                amount: Number(
+                    document.getElementById("montantDistribution").value
+                ),
+                scheduled_date:
+                    document.getElementById("dateDistribution").value || null,
+                status: "scheduled"
+            });
+
+        if (resultat.error) throw resultat.error;
+
+        afficherMessage("Distribution programmée.");
+
+        this.reset();
+
+        await chargerDistributionsAdmin();
+
+    } catch (erreur) {
+        afficherMessage(erreur.message, "error");
+    }
+});
+
+async function chargerDistributionsAdmin() {
+    try {
+        const data = await verifierErreur(
+            await supabaseClient
+                .from("tontine_distributions")
+                .select("*")
+                .order("scheduled_date", {ascending: true})
+        );
+
+        document.getElementById("distributionsAdmin").innerHTML =
+            data.length
+            ? data.map(d => `
+                <div class="item">
+                    <p><strong>Bénéficiaire :</strong>
+                    ${echapper(d.member_id)}</p>
+
+                    <p><strong>Montant :</strong>
+                    ${montantFormat(d.amount)}</p>
+
+                    <p><strong>Date :</strong>
+                    ${dateFormat(d.scheduled_date)}</p>
+
+                    <p>${statutBadge(d.status)}</p>
+
+                    ${
+                        d.status !== "paid" && d.status !== "cancelled"
+                        ? `<button class="green"
+                            onclick="confirmerDistribution('${d.id}')">
+                            Confirmer le paiement
+                           </button>`
+                        : ""
+                    }
+                </div>
+            `).join("")
+            : "<p>Aucune distribution.</p>";
+
+    } catch (erreur) {
+        console.error(erreur);
+    }
+}
+
+async function confirmerDistribution(id) {
+    const reference = prompt(
+        "Saisir la référence de transaction de la distribution :"
+    );
+
+    if (!reference || !reference.trim()) {
+        afficherMessage(
+            "La référence de transaction est obligatoire.",
+            "error"
+        );
+        return;
+    }
+
+    if (!confirm("Confirmer que le bénéficiaire a bien reçu son capital ?")) {
+        return;
+    }
+
+    try {
+        const resultat = await supabaseClient
+            .from("tontine_distributions")
+            .update({
+                status: "paid",
+                payment_date: new Date().toISOString().slice(0, 10),
+                transaction_reference: reference.trim(),
+                verified_by: utilisateur.id
+            })
+            .eq("id", id);
+
+        if (resultat.error) throw resultat.error;
+
+        afficherMessage("Distribution enregistrée comme payée.");
+
+        await chargerDistributionsAdmin();
+
+    } catch (erreur) {
+        afficherMessage(erreur.message, "error");
+    }
+}
+
+
+/* =====================================
+   ADMIN : RÉCLAMATIONS
+===================================== */
+
+async function chargerReclamationsAdmin() {
+    try {
+        const data = await verifierErreur(
+            await supabaseClient
+                .from("tontine_complaints")
+                .select("*")
+                .order("created_at", {ascending: false})
+        );
+
+        document.getElementById("reclamationsAdmin").innerHTML =
+            data.length
+            ? data.map(r => `
+                <div class="item">
+                    <p><strong>Membre :</strong>
+                    ${echapper(r.user_id)}</p>
+
+                    <p><strong>Objet :</strong>
+                    ${echapper(r.subject)}</p>
+
+                    <p>${echapper(r.message)}</p>
+
+                    <p>${statutBadge(r.status)}</p>
+
+                    <button onclick="repondreReclamation('${r.id}')">
+                        Répondre
+                    </button>
+                </div>
+            `).join("")
+            : "<p>Aucune réclamation.</p>";
+
+    } catch (erreur) {
+        console.error(erreur);
+    }
+}
+
+async function repondreReclamation(id) {
+    const reponse = prompt("Écrire votre réponse :");
+
+    if (!reponse || !reponse.trim()) return;
+
+    try {
+        const resultat = await supabaseClient
+            .from("tontine_complaints")
+            .update({
+                admin_response: reponse.trim(),
+                status: "resolved",
+                resolved_at: new Date().toISOString()
+            })
+            .eq("id", id);
+
+        if (resultat.error) throw resultat.error;
+
+        afficherMessage("Réponse enregistrée.");
+
+        await chargerReclamationsAdmin();
+
+    } catch (erreur) {
+        afficherMessage(erreur.message, "error");
+    }
+}
+
+
+/* =====================================
+   LANCEMENT
+===================================== */
+
+initialiser();
+
+</script>
+
+</body>
+</html>

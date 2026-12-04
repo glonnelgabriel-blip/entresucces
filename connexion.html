@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta name="theme-color" content="#071b35">
+
+<title>Connexion - ENTRESUCCES</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f2f5f9;
+    color:#263548;
+}
+
+header{
+    background:#071b35;
+    color:white;
+    text-align:center;
+    padding:25px;
+}
+
+header h1{
+    color:#d6ad53;
+}
+
+.container{
+    max-width:450px;
+    margin:40px auto;
+    padding:15px;
+}
+
+.card{
+    background:white;
+    padding:25px;
+    border-radius:12px;
+    box-shadow:0 3px 12px rgba(0,0,0,.08);
+}
+
+h2{
+    text-align:center;
+    color:#071b35;
+}
+
+label{
+    font-weight:bold;
+}
+
+input{
+    width:100%;
+    padding:13px;
+    margin:8px 0 17px;
+    border:1px solid #ccd3dc;
+    border-radius:7px;
+    font-size:15px;
+}
+
+.checkbox{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    margin-bottom:20px;
+    font-weight:normal;
+}
+
+.checkbox input{
+    width:auto;
+    margin:0;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    background:#071b35;
+    color:white;
+    border:0;
+    border-radius:7px;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#d6ad53;
+    color:#071b35;
+}
+
+button:disabled{
+    opacity:.6;
+    cursor:not-allowed;
+}
+
+a{
+    color:#071b35;
+}
+
+p{
+    text-align:center;
+}
+
+#message{
+    font-weight:bold;
+    margin-top:15px;
+    overflow-wrap:anywhere;
+}
+
+footer{
+    text-align:center;
+    padding:20px;
+    color:#071b35;
+}
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+    <h1>ENTRESUCCES</h1>
+
+    <p>Grandir ensemble avant d'entreprendre.</p>
+
+</header>
+
+<div class="container">
+
+    <div class="card">
+
+        <h2>Bienvenue !</h2>
+
+        <p>Connecte-toi à ton espace personnel.</p>
+
+        <form id="formConnexion">
+
+            <label for="email">Adresse e-mail</label>
+
+            <input
+                type="email"
+                id="email"
+                placeholder="Ton adresse e-mail"
+                autocomplete="email"
+                required
+            >
+
+            <label for="password">Mot de passe</label>
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Ton mot de passe"
+                autocomplete="current-password"
+                required
+            >
+
+            <label class="checkbox">
+
+                <input type="checkbox" id="afficher">
+
+                Afficher le mot de passe
+
+            </label>
+
+            <button type="submit" id="bouton">
+
+                Se connecter
+
+            </button>
+
+        </form>
+
+        <p id="message" role="status" aria-live="polite"></p>
+
+        <p>
+            Tu n'as pas encore de compte ?
+            <br>
+            <a href="inscription.html">Créer un compte</a>
+        </p>
+
+        <p>
+            <a href="index.html">Retour à l'accueil</a>
+        </p>
+
+    </div>
+
+</div>
+
+<footer>
+
+    © 2026 ENTRESUCCES
+
+</footer>
+
+<script>
+
+// =====================================
+// CONFIGURATION SUPABASE
+// =====================================
+
+const SUPABASE_URL =
+"https://eqorqrlulfomtbysprqm.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_pKZjoNv7KRpchSoQ-hy9hQ_aAeMOOT0";
+
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+
+// =====================================
+// AFFICHER / MASQUER LE MOT DE PASSE
+// =====================================
+
+document.getElementById("afficher")
+.addEventListener("change", function(){
+
+    const password =
+    document.getElementById("password");
+
+    password.type =
+    this.checked ? "text" : "password";
+
+});
+
+
+// =====================================
+// CONNEXION
+// =====================================
+
+document.getElementById("formConnexion")
+.addEventListener("submit", async function(e){
+
+    e.preventDefault();
+
+    const email =
+    document.getElementById("email").value.trim();
+
+    const password =
+    document.getElementById("password").value;
+
+    const bouton =
+    document.getElementById("bouton");
+
+    const message =
+    document.getElementById("message");
+
+    bouton.disabled = true;
+
+    bouton.textContent = "Connexion en cours...";
+
+    message.textContent = "";
+
+    try{
+
+        const { data, error } =
+        await client.auth.signInWithPassword({
+
+            email: email,
+
+            password: password
+
+        });
+
+        if(error){
+
+            message.style.color = "red";
+
+            message.textContent =
+            "Connexion impossible : " + error.message;
+
+            return;
+
+        }
+
+        if(!data.session){
+
+            message.style.color = "red";
+
+            message.textContent =
+            "La session n'a pas pu être créée.";
+
+            return;
+
+        }
+
+        message.style.color = "green";
+
+        message.textContent =
+        "Connexion réussie ! Redirection...";
+
+        setTimeout(function(){
+
+            window.location.href = "dashboard.html";
+
+        }, 800);
+
+    }
+
+    catch(error){
+
+        message.style.color = "red";
+
+        message.textContent =
+        "Une erreur est survenue. Vérifie ta connexion Internet.";
+
+        console.error(error);
+
+    }
+
+    finally{
+
+        bouton.disabled = false;
+
+        bouton.textContent = "Se connecter";
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>

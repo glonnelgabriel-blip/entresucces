@@ -1,0 +1,846 @@
+<!DOCTYPE html><html lang="fr"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101d35"><title>Administration | ENTRESUCCES</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
+:root{
+    --navy:#101d35;
+    --gold:#d6aa45;
+    --bg:#f3f5f9;
+}
+
+*{box-sizing:border-box;}
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:var(--bg);
+    color:#222;
+}
+
+header{
+    background:var(--navy);
+    color:white;
+    padding:25px 15px;
+    text-align:center;
+}
+
+header h1{
+    color:var(--gold);
+    margin:0;
+}
+
+.container{
+    max-width:1100px;
+    margin:30px auto;
+    padding:15px;
+}
+
+.welcome,.section{
+    background:white;
+    padding:23px;
+    border-radius:12px;
+    margin-bottom:22px;
+    box-shadow:0 3px 12px #00000010;
+}
+
+h2,h3{color:var(--navy);}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+    gap:15px;
+}
+
+.stat{
+    background:var(--navy);
+    color:white;
+    padding:22px 12px;
+    border-radius:10px;
+    text-align:center;
+}
+
+.stat strong{
+    display:block;
+    font-size:30px;
+    color:var(--gold);
+    margin-top:10px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:15px;
+}
+
+.card{
+    border:1px solid #eee;
+    border-radius:10px;
+    padding:20px;
+    background:white;
+}
+
+.card h3{margin-top:0;}
+
+.card p{
+    color:#666;
+    line-height:1.5;
+}
+
+.card a{
+    display:inline-block;
+    background:var(--gold);
+    color:var(--navy);
+    padding:11px 15px;
+    border-radius:7px;
+    text-decoration:none;
+    font-weight:bold;
+    margin-top:8px;
+}
+
+.card a:hover{
+    background:var(--navy);
+    color:white;
+}
+
+button{
+    border:0;
+    padding:12px 18px;
+    border-radius:7px;
+    background:#b83232;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:hover{background:#8e2525;}
+
+button:disabled{
+    opacity:0.6;
+    cursor:not-allowed;
+}
+
+.push-button{
+    display:block;
+    width:100%;
+    background:var(--navy);
+    color:white;
+    margin-top:12px;
+}
+
+.push-button:hover{background:#263d65;}
+
+.push-activate{background:#18794e;}
+
+.push-activate:hover{background:#105c3a;}
+
+#pushStatus{
+    margin-top:12px;
+    line-height:1.5;
+    overflow-wrap:anywhere;
+}
+
+footer{
+    background:var(--navy);
+    color:white;
+    text-align:center;
+    padding:23px;
+}
+
+@media(max-width:600px){
+    .container{
+        margin:15px auto;
+        padding:10px;
+    }
+
+    .welcome,.section{padding:17px;}
+    .stat{padding:17px 10px;}
+    .card{padding:16px;}
+}
+</style></head><body><header>
+    <h1>ENTRESUCCES</h1>
+    <p>Tableau de bord de l'administration</p>
+</header><main class="container"><div class="welcome">
+    <h2>Bienvenue dans l'administration</h2><p id="adminName">Vérification de votre compte...</p>
+
+<p>
+    Gérez les activités et les ressources de votre communauté.
+</p>
+
+</div><!-- STATISTIQUES --><div class="section"><h2>📊 Vue générale</h2>
+
+<div class="stats">
+
+    <div class="stat">
+        Membres
+        <strong id="totalMembres">...</strong>
+    </div>
+
+    <div class="stat">
+        Livres
+        <strong id="totalLivres">...</strong>
+    </div>
+
+    <div class="stat">
+        Formations
+        <strong id="totalFormations">...</strong>
+    </div>
+
+    <div class="stat">
+        Articles
+        <strong id="totalArticles">...</strong>
+    </div>
+
+    <div class="stat">
+        Événements
+        <strong id="totalEvenements">...</strong>
+    </div>
+
+    <div class="stat">
+        Inscriptions
+        <strong id="totalInscriptions">...</strong>
+    </div>
+
+</div>
+
+</div><!-- COMMUNAUTE --><div class="section"><h2>👥 Gestion de la communauté</h2>
+
+<div class="grid">
+
+    <div class="card">
+        <h3>👤 Membres</h3>
+
+        <p>
+            Consultez les profils et les informations des membres.
+        </p>
+
+        <a href="membres.html">Gérer les membres</a>
+    </div>
+
+
+    <div class="card">
+        <h3>🎓 Inscriptions</h3>
+
+        <p>
+            Suivez les participants à toutes les formations.
+        </p>
+
+        <a href="gestion-inscriptions.html">
+            Voir les inscriptions
+        </a>
+    </div>
+
+
+    <div class="card">
+
+        <h3>🔔 Centre de notifications</h3>
+
+        <p>
+            Publiez des annonces et informez les membres
+            des nouveautés de la communauté.
+        </p>
+
+        <a href="gestion-notifications.html">
+            Gérer les notifications
+        </a>
+
+        <button
+            type="button"
+            class="push-button push-activate"
+            id="activatePushButton"
+            onclick="activerNotificationsPush()"
+        >
+            🔔 Activer les notifications sur cet appareil
+        </button>
+
+        <button
+            type="button"
+            class="push-button"
+            id="testPushButton"
+            onclick="testerNotification()"
+        >
+            Tester les notifications Push
+        </button>
+
+        <p id="pushStatus" aria-live="polite"></p>
+
+    </div>
+
+</div>
+
+</div><!-- RESSOURCES --><div class="section"><h2>📚 Gestion des ressources</h2>
+
+<div class="grid">
+
+    <div class="card">
+        <h3>📖 Bibliothèque</h3>
+
+        <p>
+            Ajoutez, modifiez et supprimez les livres numériques.
+        </p>
+
+        <a href="gestion-livres.html">Gérer les livres</a>
+    </div>
+
+
+    <div class="card">
+        <h3>🎓 Formations</h3>
+
+        <p>
+            Publiez et gérez les formations proposées aux membres.
+        </p>
+
+        <a href="gestion-formations.html">
+            Gérer les formations
+        </a>
+    </div>
+
+
+    <div class="card">
+        <h3>📰 Articles</h3>
+
+        <p>
+            Ajoutez, modifiez et publiez les articles.
+        </p>
+
+        <a href="gestion-articles.html">Gérer les articles</a>
+    </div>
+
+
+    <div class="card">
+        <h3>📅 Événements</h3>
+
+        <p>
+            Consultez et gérez les événements.
+        </p>
+
+        <a href="gestion-evenements.html">
+            Gérer les événements
+        </a>
+    </div>
+
+</div>
+
+</div><!-- DEVELOPPEMENT --><div class="section"><h2>🌱 Développement de la plateforme</h2>
+
+<div class="grid">
+
+    <div class="card">
+        <h3>🌍 Communauté</h3>
+
+        <p>
+            Découvrez l'espace de présentation de la communauté.
+        </p>
+
+        <a href="communaute.html">Voir la communauté</a>
+    </div>
+
+
+    <div class="card">
+        <h3>📈 Entrepreneuriat</h3>
+
+        <p>
+            Consultez les contenus consacrés à l'entrepreneuriat.
+        </p>
+
+        <a href="entrepreneuriat.html">Voir la page</a>
+    </div>
+
+
+    <div class="card">
+        <h3>🧠 Développement personnel</h3>
+
+        <p>
+            Consultez les ressources sur la croissance personnelle.
+        </p>
+
+        <a href="developpement.html">Voir la page</a>
+    </div>
+
+
+    <div class="card">
+        <h3>👑 Profil du fondateur</h3>
+
+        <p>
+            Emplacement réservé à la future gestion de votre
+            photo, présentation, biographie et vision.
+        </p>
+    </div>
+
+</div>
+
+</div><!-- COMPTE ADMINISTRATEUR --><div class="section"><h2>⚙️ Compte administrateur</h2>
+
+<p id="adminEmail"></p>
+
+<button onclick="deconnexion()">
+    Se déconnecter
+</button>
+
+</div></main><footer>
+    <p>ENTRESUCCES</p>
+    <p>Grandir ensemble avant d'entreprendre.</p>
+    <p>entresucces@gmail.com</p>
+</footer><script>
+
+// =====================================
+// CONFIGURATION SUPABASE
+// =====================================
+
+const SUPABASE_URL =
+"https://eqorqrlulfomtbysprqm.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_pKZjoNv7KRpchSoQ-hy9hQ_aAeMOOT0";
+
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+
+// =====================================
+// CLE PUBLIQUE VAPID
+// =====================================
+
+const VAPID_PUBLIC_KEY =
+"BB99YCcXezBLNFuFFQpSQqarcNCx2VrwMsX4trUE8YRTjyODzf-A-7Dc8c35TJwY7JZ4Prp-_CbQxDiBlMPIyfg";
+
+
+// =====================================
+// VERIFICATION ADMINISTRATEUR
+// =====================================
+
+async function verifierAdmin(){
+
+    const {data,error} = await client.auth.getUser();
+
+    if(error || !data.user){
+
+        window.location.href = "connexion.html";
+        return false;
+    }
+
+    const utilisateur = data.user;
+
+    const {data:profil,error:erreurProfil} = await client
+        .from("profiles")
+        .select("full_name,email,role")
+        .eq("id",utilisateur.id)
+        .single();
+
+    if(
+        erreurProfil ||
+        !profil ||
+        !["admin","super_admin"].includes(profil.role)
+    ){
+
+        document.body.innerHTML = `
+            <div style="
+                text-align:center;
+                margin-top:100px;
+                font-family:Arial;
+                padding:20px;
+            ">
+                <h2>Accès réservé à l'administration.</h2>
+                <a href="connexion.html">Retour à la connexion</a>
+            </div>
+        `;
+
+        return false;
+    }
+
+    document.getElementById("adminName").textContent =
+        "Bonjour " + (profil.full_name || "Administrateur") + " !";
+
+    document.getElementById("adminEmail").textContent =
+        "Compte : " + (profil.email || utilisateur.email);
+
+    return true;
+}
+
+
+// =====================================
+// COMPTER LES ELEMENTS
+// =====================================
+
+async function compter(tableau,element){
+
+    const {count,error} = await client
+        .from(tableau)
+        .select("*",{count:"exact",head:true});
+
+    document.getElementById(element).textContent =
+        error ? "!" : count;
+
+    if(error){
+        console.error("Erreur " + tableau,error);
+    }
+}
+
+
+// =====================================
+// CHARGER LES STATISTIQUES
+// =====================================
+
+async function chargerStatistiques(){
+
+    await Promise.all([
+
+        compter("profiles","totalMembres"),
+        compter("books","totalLivres"),
+        compter("trainings","totalFormations"),
+        compter("articles","totalArticles"),
+        compter("events","totalEvenements"),
+        compter("training_registrations","totalInscriptions")
+
+    ]);
+}
+
+
+// =====================================
+// CONVERSION CLE VAPID
+// =====================================
+
+function convertirCleVapid(cle){
+
+    const padding =
+        "=".repeat((4 - cle.length % 4) % 4);
+
+    const base64 = (cle + padding)
+        .replace(/-/g,"+")
+        .replace(/_/g,"/");
+
+    const rawData = atob(base64);
+
+    const resultat = new Uint8Array(rawData.length);
+
+    for(let i = 0; i < rawData.length; i++){
+
+        resultat[i] = rawData.charCodeAt(i);
+
+    }
+
+    return resultat;
+}
+
+
+// =====================================
+// ACTIVER LES NOTIFICATIONS PUSH
+// =====================================
+
+async function activerNotificationsPush(){
+
+    const bouton =
+        document.getElementById("activatePushButton");
+
+    const statut =
+        document.getElementById("pushStatus");
+
+    bouton.disabled = true;
+
+    statut.textContent =
+        "Vérification du navigateur...";
+
+    try{
+
+        // Vérification de l'environnement sécurisé
+
+        if(!window.isSecureContext){
+
+            throw new Error(
+                "Le site doit être ouvert en HTTPS ou sur localhost."
+            );
+
+        }
+
+
+        // Vérification du Service Worker
+
+        if(!("serviceWorker" in navigator)){
+
+            throw new Error(
+                "Service Worker non disponible dans ce navigateur. Essaie Chrome directement."
+            );
+
+        }
+
+
+        // Vérification de Notification
+
+        if(!("Notification" in window)){
+
+            throw new Error(
+                "Notification non disponible. Le navigateur intégré à Acode peut être limité."
+            );
+
+        }
+
+
+        // Vérification de PushManager
+
+        if(!("PushManager" in window)){
+
+            throw new Error(
+                "PushManager non disponible. Essaie d'ouvrir le site directement dans Chrome, et non dans l'aperçu Acode."
+            );
+
+        }
+
+
+        // Vérification de l'utilisateur
+
+        const {data:userData,error:userError} =
+            await client.auth.getUser();
+
+        if(userError || !userData.user){
+
+            throw new Error(
+                "Connecte-toi à ton compte administrateur."
+            );
+
+        }
+
+
+        // Demande d'autorisation
+
+        let permission = Notification.permission;
+
+        if(permission !== "granted"){
+
+            permission =
+                await Notification.requestPermission();
+
+        }
+
+        if(permission !== "granted"){
+
+            throw new Error(
+                "Tu n'as pas autorisé les notifications."
+            );
+
+        }
+
+
+        statut.textContent =
+            "Enregistrement du Service Worker...";
+
+
+        // Enregistrement du Service Worker
+
+        const registration =
+            await navigator.serviceWorker.register(
+                "./service-worker.js"
+            );
+
+        await navigator.serviceWorker.ready;
+
+
+        // Vérification PushManager sur l'enregistrement
+
+        if(!registration.pushManager){
+
+            throw new Error(
+                "Le gestionnaire Push n'est pas disponible sur cet appareil."
+            );
+
+        }
+
+
+        statut.textContent =
+            "Création de l'abonnement Push...";
+
+
+        // Récupération d'un abonnement existant
+
+        let subscription =
+            await registration.pushManager.getSubscription();
+
+
+        // Création si nécessaire
+
+        if(!subscription){
+
+            subscription =
+                await registration.pushManager.subscribe({
+
+                    userVisibleOnly:true,
+
+                    applicationServerKey:
+                        convertirCleVapid(VAPID_PUBLIC_KEY)
+
+                });
+
+        }
+
+
+        statut.textContent =
+            "Enregistrement dans Supabase...";
+
+
+        // Enregistrement dans Supabase
+
+        const {error:saveError} = await client
+            .from("push_subscriptions")
+            .upsert({
+
+                user_id:userData.user.id,
+
+                endpoint:subscription.endpoint,
+
+                subscription:subscription.toJSON()
+
+            },{
+                onConflict:"endpoint"
+            });
+
+
+        if(saveError){
+
+            throw saveError;
+
+        }
+
+
+        statut.textContent =
+            "✅ Bravo ! Cet appareil est maintenant abonné aux notifications Push ENTRESUCCES.";
+
+    }catch(error){
+
+        console.error(
+            "Erreur activation Push :",
+            error
+        );
+
+        statut.textContent =
+            "❌ " + (error.message || "Une erreur est survenue.");
+
+    }finally{
+
+        bouton.disabled = false;
+
+    }
+
+}
+
+
+// =====================================
+// TEST DES NOTIFICATIONS PUSH
+// =====================================
+
+async function testerNotification(){
+
+    const bouton =
+        document.getElementById("testPushButton");
+
+    const statut =
+        document.getElementById("pushStatus");
+
+    bouton.disabled = true;
+
+    statut.textContent =
+        "Envoi du test en cours...";
+
+    try{
+
+        const {data:sessionData,error:sessionError} =
+            await client.auth.getSession();
+
+        if(sessionError || !sessionData.session){
+
+            throw new Error(
+                "Votre session a expiré. Reconnectez-vous."
+            );
+
+        }
+
+
+        const {data,error} = await client.functions.invoke(
+            "send-web-push",
+            {
+                body:{
+                    title:"Test ENTRESUCCES",
+                    message:"Les notifications ENTRESUCCES sont en cours de configuration.",
+                    target_url:"/"
+                }
+            }
+        );
+
+
+        if(error){
+            throw error;
+        }
+
+
+        if(data && data.success){
+
+            statut.textContent =
+                "✅ " + data.message +
+                " Notifications envoyées : " +
+                (data.sent ?? 0) +
+                ". Échecs : " +
+                (data.failed ?? 0) +
+                ".";
+
+        }else{
+
+            throw new Error(
+                data?.error || "La fonction a refusé la demande."
+            );
+
+        }
+
+    }catch(error){
+
+        console.error("Erreur Push :",error);
+
+        statut.textContent =
+            "❌ Erreur : " +
+            (error.message || "Impossible d'envoyer la notification.");
+
+    }finally{
+
+        bouton.disabled = false;
+
+    }
+
+}
+
+
+// =====================================
+// DECONNEXION
+// =====================================
+
+async function deconnexion(){
+
+    const {error} = await client.auth.signOut();
+
+    if(error){
+
+        alert("Erreur lors de la déconnexion.");
+        return;
+
+    }
+
+    window.location.href = "connexion.html";
+
+}
+
+
+// =====================================
+// INITIALISATION
+// =====================================
+
+(async()=>{
+
+    const autorise = await verifierAdmin();
+
+    if(autorise){
+
+        await chargerStatistiques();
+
+    }
+
+})();
+
+</script></body>
+</html>

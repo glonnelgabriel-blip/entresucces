@@ -1,0 +1,1006 @@
+<!DOCTYPE html><html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Gestion des articles | ENTRESUCCES</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
+:root{
+    --navy:#101d35;
+    --gold:#d6aa45;
+    --bg:#f4f6fa;
+}
+
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:var(--bg);
+    color:#222;
+}
+
+header{
+    background:var(--navy);
+    color:white;
+    text-align:center;
+    padding:25px 15px;
+}
+
+header h2{
+    color:var(--gold);
+    margin:0;
+}
+
+.container{
+    max-width:950px;
+    margin:30px auto;
+    padding:15px;
+}
+
+.box{
+    background:white;
+    padding:24px;
+    border-radius:12px;
+    margin-bottom:22px;
+    box-shadow:0 3px 12px #00000010;
+}
+
+h3{color:var(--navy)}
+
+label{
+    display:block;
+    margin-top:17px;
+    font-weight:bold;
+}
+
+input[type="text"],
+textarea{
+    width:100%;
+    padding:13px;
+    margin-top:7px;
+    border:1px solid #ddd;
+    border-radius:7px;
+    font-size:15px;
+}
+
+textarea{
+    min-height:200px;
+    resize:vertical;
+    line-height:1.6;
+}
+
+input[type="file"]{
+    width:100%;
+    padding:12px;
+    margin-top:7px;
+    border:1px solid #ddd;
+    border-radius:7px;
+    background:#fafafa;
+}
+
+button{
+    border:0;
+    padding:12px 17px;
+    border-radius:7px;
+    background:var(--gold);
+    color:var(--navy);
+    font-weight:bold;
+    cursor:pointer;
+    margin-top:15px;
+}
+
+button:disabled{
+    opacity:.6;
+    cursor:not-allowed;
+}
+
+.delete{
+    background:#b83232;
+    color:white;
+    margin-left:5px;
+}
+
+.cancel{background:#ddd}
+
+.card{
+    border:1px solid #eee;
+    padding:18px;
+    border-radius:9px;
+    margin-top:15px;
+    background:white;
+}
+
+.card h4{
+    color:var(--navy);
+    margin-top:0;
+}
+
+.card img{
+    width:100%;
+    max-height:280px;
+    object-fit:cover;
+    border-radius:9px;
+    margin:10px 0;
+}
+
+.date{
+    font-size:12px;
+    color:#777;
+}
+
+.message{
+    text-align:center;
+    padding:18px;
+    color:#555;
+}
+
+.preview-container{
+    margin-top:15px;
+    display:none;
+}
+
+.preview-container img{
+    width:100%;
+    max-height:280px;
+    object-fit:contain;
+    border-radius:9px;
+    background:#f1f1f1;
+}
+
+.preview-title{
+    font-size:13px;
+    color:#666;
+    margin-top:7px;
+}
+
+.current-image{
+    margin-top:15px;
+    padding:12px;
+    border:1px dashed #ccc;
+    border-radius:8px;
+    display:none;
+}
+
+.current-image img{
+    width:100%;
+    max-height:220px;
+    object-fit:contain;
+    margin-top:10px;
+}
+
+.remove-option{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    font-size:14px;
+    font-weight:normal;
+    margin-top:12px;
+}
+
+.remove-option input{
+    width:auto;
+}
+
+.help{
+    color:#777;
+    font-size:13px;
+    line-height:1.5;
+}
+
+a{color:#a77b16}
+
+footer{
+    background:var(--navy);
+    color:white;
+    text-align:center;
+    padding:22px;
+}
+
+@media(max-width:600px){
+    .container{
+        margin:15px auto;
+        padding:10px;
+    }
+
+    .box{padding:17px}
+    .card{padding:14px}
+}
+</style></head><body><header>
+    <h2>ENTRESUCCES</h2>
+    <p>Administration — Gestion des articles</p>
+</header><main class="container"><div class="box">
+
+    <h3 id="formTitle">📝 Publier un nouvel article</h3>
+
+    <form id="articleForm">
+
+        <input type="hidden" id="articleId">
+
+        <label for="titre">Titre de l'article</label>
+
+        <input
+            type="text"
+            id="titre"
+            placeholder="Ex : L'importance de la discipline"
+            required
+        >
+
+        <label for="contenu">Contenu de l'article</label>
+
+        <textarea
+            id="contenu"
+            placeholder="Rédigez votre article ici..."
+            required
+        ></textarea>
+
+        <label for="imageFile">
+            📸 Photo de l'article (facultatif)
+        </label>
+
+        <input
+            type="file"
+            id="imageFile"
+            accept="image/jpeg,image/png,image/webp"
+        >
+
+        <p class="help">
+            Formats acceptés : JPG, PNG et WebP.
+            Taille maximale : 5 Mo.
+            Tu peux publier un article sans photo.
+        </p>
+
+        <div id="previewContainer" class="preview-container">
+
+            <strong>Aperçu de la nouvelle photo :</strong>
+
+            <img id="previewImage" src="" alt="Aperçu de la photo">
+
+            <p id="previewTitle" class="preview-title"></p>
+
+        </div>
+
+        <div id="currentImage" class="current-image">
+
+            <strong>Photo actuellement enregistrée :</strong>
+
+            <img id="currentImagePreview" src="" alt="Photo actuelle">
+
+            <label class="remove-option">
+                <input type="checkbox" id="removeImage">
+                Retirer la photo de cet article
+            </label>
+
+        </div>
+
+        <button type="submit" id="saveBtn">
+            Publier l'article
+        </button>
+
+        <button
+            type="button"
+            class="cancel"
+            id="cancelBtn"
+            style="display:none"
+            onclick="annulerModification()"
+        >
+            Annuler
+        </button>
+
+    </form>
+
+    <p id="message" class="message"></p>
+
+</div>
+
+<div class="box">
+
+    <h3>📚 Articles publiés</h3>
+
+    <div id="liste" class="message">
+        Chargement...
+    </div>
+
+</div>
+
+<div class="box">
+
+    <a href="admin.html">
+        ← Retour à l'administration
+    </a>
+
+    <br><br>
+
+    <a href="articles.html">
+        Voir les articles publics →
+    </a>
+
+</div>
+
+</main><footer>
+    ENTRESUCCES — Grandir ensemble avant d'entreprendre.
+</footer><script>
+
+const SUPABASE_URL =
+"https://eqorqrlulfomtbysprqm.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_pKZjoNv7KRpchSoQ-hy9hQ_aAeMOOT0";
+
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const form = document.getElementById("articleForm");
+const message = document.getElementById("message");
+const liste = document.getElementById("liste");
+
+const imageFile = document.getElementById("imageFile");
+const previewContainer = document.getElementById("previewContainer");
+const previewImage = document.getElementById("previewImage");
+const previewTitle = document.getElementById("previewTitle");
+
+const currentImage = document.getElementById("currentImage");
+const currentImagePreview = document.getElementById("currentImagePreview");
+const removeImage = document.getElementById("removeImage");
+
+let anciennePhoto = null;
+let previewURL = null;
+
+
+// VERIFICATION ADMINISTRATEUR
+
+async function verifierAdmin(){
+
+    const {data,error} = await client.auth.getUser();
+
+    if(error || !data.user){
+
+        window.location.href = "connexion.html";
+        return false;
+    }
+
+    const {data:profil,error:erreurProfil} = await client
+        .from("profiles")
+        .select("role")
+        .eq("id",data.user.id)
+        .single();
+
+    if(erreurProfil || !profil || profil.role !== "admin"){
+
+        document.body.innerHTML = `
+            <h2 style="text-align:center;margin-top:80px">
+                Accès réservé à l'administration.
+            </h2>
+        `;
+
+        return false;
+    }
+
+    return true;
+}
+
+
+// NOTIFICATION AUTOMATIQUE D'UN NOUVEL ARTICLE
+
+async function envoyerNotificationNouvelArticle(article){
+
+    const titre = "📰 Nouvel article disponible !";
+
+    const contenu =
+        "Découvrez notre nouvel article : " +
+        article.title +
+        ". Retrouvez-le dès maintenant dans les articles ENTRESUCCES.";
+
+    try{
+
+        const {data,error} = await client.functions.invoke(
+            "send-web-push",
+            {
+                body:{
+                    title:titre,
+                    message:contenu,
+                    target_url:"articles.html"
+                }
+            }
+        );
+
+        if(error){
+
+            console.error("Erreur notification :",error);
+
+            return {
+                success:false,
+                message:error.message
+            };
+        }
+
+        console.log("Résultat notification :",data);
+
+        return {
+            success:true,
+            sent:data?.sent ?? 0,
+            failed:data?.failed ?? 0
+        };
+
+    }catch(error){
+
+        console.error("Erreur notification :",error);
+
+        return {
+            success:false,
+            message:error.message
+        };
+    }
+}
+
+
+// APERCU DE LA PHOTO
+
+imageFile.addEventListener("change",function(){
+
+    const fichier = this.files[0];
+
+    if(previewURL){
+        URL.revokeObjectURL(previewURL);
+        previewURL = null;
+    }
+
+    previewContainer.style.display = "none";
+
+    if(!fichier) return;
+
+    const formats = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    if(!formats.includes(fichier.type)){
+
+        alert("Format refusé. Choisis une image JPG, PNG ou WebP.");
+
+        this.value = "";
+        return;
+    }
+
+    if(fichier.size > 5 * 1024 * 1024){
+
+        alert("La photo ne doit pas dépasser 5 Mo.");
+
+        this.value = "";
+        return;
+    }
+
+    previewURL = URL.createObjectURL(fichier);
+
+    previewImage.src = previewURL;
+
+    previewTitle.textContent =
+        fichier.name + " — " +
+        (fichier.size / 1024 / 1024).toFixed(2) + " Mo";
+
+    previewContainer.style.display = "block";
+
+});
+
+
+// RECUPERER LE CHEMIN D'UNE ANCIENNE PHOTO
+
+function obtenirCheminPhoto(url){
+
+    if(!url) return null;
+
+    const marqueur =
+        "/storage/v1/object/public/articles-images/";
+
+    const position = url.indexOf(marqueur);
+
+    if(position === -1) return null;
+
+    return decodeURIComponent(
+        url.substring(position + marqueur.length)
+    );
+}
+
+
+// SUPPRIMER UNE ANCIENNE PHOTO DU STOCKAGE
+
+async function supprimerAnciennePhoto(url){
+
+    const chemin = obtenirCheminPhoto(url);
+
+    if(!chemin) return;
+
+    const {error} = await client.storage
+        .from("articles-images")
+        .remove([chemin]);
+
+    if(error){
+        console.error("Suppression de la photo impossible :",error);
+    }
+}
+
+
+// TELECHARGER UNE PHOTO
+
+async function telechargerPhoto(fichier){
+
+    if(!fichier) return null;
+
+    const {data:userData,error:userError} =
+        await client.auth.getUser();
+
+    if(userError || !userData.user){
+
+        throw new Error("Session administrateur introuvable.");
+    }
+
+    const extensions = {
+        "image/jpeg":"jpg",
+        "image/png":"png",
+        "image/webp":"webp"
+    };
+
+    const extension = extensions[fichier.type];
+
+    if(!extension){
+
+        throw new Error("Format de photo non accepté.");
+    }
+
+    const nomFichier =
+        userData.user.id + "/" +
+        Date.now() + "-" +
+        Math.random().toString(36).slice(2) +
+        "." + extension;
+
+    const {data,error} = await client.storage
+        .from("articles-images")
+        .upload(nomFichier,fichier,{
+            cacheControl:"3600",
+            upsert:false,
+            contentType:fichier.type
+        });
+
+    if(error){
+        throw error;
+    }
+
+    const {data:publicData} = client.storage
+        .from("articles-images")
+        .getPublicUrl(data.path);
+
+    return publicData.publicUrl;
+}
+
+
+// CHARGER LES ARTICLES
+
+async function chargerArticles(){
+
+    liste.textContent = "Chargement...";
+
+    const {data,error} = await client
+        .from("articles")
+        .select("*")
+        .order("created_at",{ascending:false});
+
+    if(error){
+
+        liste.textContent = "Erreur : " + error.message;
+
+        console.error(error);
+
+        return;
+    }
+
+    if(!data || data.length === 0){
+
+        liste.textContent =
+            "Aucun article publié pour le moment.";
+
+        return;
+    }
+
+    liste.innerHTML = "";
+
+    data.forEach(a=>{
+
+        const carte = document.createElement("div");
+        carte.className = "card";
+
+        const titre = document.createElement("h4");
+        titre.textContent = a.title || "Sans titre";
+
+        const date = document.createElement("p");
+        date.className = "date";
+
+        date.textContent = a.created_at
+            ? "Publié le " +
+              new Date(a.created_at).toLocaleDateString("fr-FR")
+            : "";
+
+        if(a.image_url){
+
+            const photo = document.createElement("img");
+
+            photo.src = a.image_url;
+            photo.alt = a.title || "Photo de l'article";
+            photo.loading = "lazy";
+
+            carte.appendChild(photo);
+        }
+
+        const contenu = document.createElement("p");
+
+        const texte = a.content || "";
+
+        contenu.textContent = texte.length > 350
+            ? texte.substring(0,350) + "..."
+            : texte;
+
+        const modifier = document.createElement("button");
+
+        modifier.textContent = "Modifier";
+
+        modifier.onclick = ()=>modifierArticle(a);
+
+        const supprimer = document.createElement("button");
+
+        supprimer.textContent = "Supprimer";
+        supprimer.className = "delete";
+
+        supprimer.onclick = ()=>supprimerArticle(a.id);
+
+        carte.append(
+            titre,
+            date,
+            contenu,
+            modifier,
+            supprimer
+        );
+
+        liste.appendChild(carte);
+
+    });
+
+}
+
+
+// ENREGISTRER OU MODIFIER UN ARTICLE
+
+form.addEventListener("submit",async function(e){
+
+    e.preventDefault();
+
+    const id = document.getElementById("articleId").value;
+
+    const titre = document.getElementById("titre").value.trim();
+
+    const contenu = document.getElementById("contenu").value.trim();
+
+    const fichier = imageFile.files[0];
+
+    if(!titre || !contenu){
+
+        message.textContent =
+            "Veuillez remplir le titre et le contenu.";
+
+        return;
+    }
+
+    if(fichier){
+
+        if(fichier.size > 5 * 1024 * 1024){
+
+            message.textContent =
+                "La photo dépasse la limite de 5 Mo.";
+
+            return;
+        }
+
+        if(![
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ].includes(fichier.type)){
+
+            message.textContent =
+                "Format de photo non accepté.";
+
+            return;
+        }
+    }
+
+    const bouton = document.getElementById("saveBtn");
+
+    bouton.disabled = true;
+    bouton.textContent = "Enregistrement...";
+
+    message.textContent = "";
+
+    let nouvellePhoto = null;
+
+    try{
+
+        // TELECHARGEMENT SI UNE NOUVELLE PHOTO EST CHOISIE
+
+        if(fichier){
+
+            message.textContent = "Téléchargement de la photo...";
+
+            nouvellePhoto = await telechargerPhoto(fichier);
+        }
+
+        const article = {
+            title:titre,
+            content:contenu
+        };
+
+        if(id){
+
+            // MODIFICATION : AUCUNE NOTIFICATION
+
+            if(nouvellePhoto){
+
+                article.image_url = nouvellePhoto;
+
+            }else if(removeImage.checked){
+
+                article.image_url = null;
+
+            }
+
+            const {error} = await client
+                .from("articles")
+                .update(article)
+                .eq("id",id);
+
+            if(error){
+
+                if(nouvellePhoto){
+                    await supprimerAnciennePhoto(nouvellePhoto);
+                }
+
+                throw error;
+            }
+
+            // SUPPRIMER L'ANCIENNE PHOTO APRES MODIFICATION
+
+            if(
+                anciennePhoto &&
+                (nouvellePhoto || removeImage.checked)
+            ){
+
+                await supprimerAnciennePhoto(anciennePhoto);
+            }
+
+            message.textContent =
+                "Article modifié avec succès !";
+
+        }else{
+
+            // NOUVEL ARTICLE
+
+            if(nouvellePhoto){
+
+                article.image_url = nouvellePhoto;
+            }
+
+            const {data:nouvelArticle,error} = await client
+                .from("articles")
+                .insert(article)
+                .select()
+                .single();
+
+            if(error){
+
+                if(nouvellePhoto){
+                    await supprimerAnciennePhoto(nouvellePhoto);
+                }
+
+                throw error;
+            }
+
+            // L'ARTICLE EST ENREGISTRE.
+            // ON ENVOIE MAINTENANT LA NOTIFICATION.
+
+            annulerModification(false);
+
+            message.textContent =
+                "✅ Article publié ! Envoi de la notification...";
+
+            await chargerArticles();
+
+            const notification =
+                await envoyerNotificationNouvelArticle(nouvelArticle);
+
+            if(notification.success){
+
+                message.textContent =
+                    "✅ Article publié avec succès ! " +
+                    "Notifications envoyées : " + notification.sent +
+                    " | Échecs : " + notification.failed;
+
+            }else{
+
+                message.textContent =
+                    "✅ Article publié avec succès ! " +
+                    "Mais l'envoi de la notification a échoué. " +
+                    "L'article reste bien enregistré.";
+
+            }
+
+            return;
+        }
+
+        annulerModification(false);
+
+        await chargerArticles();
+
+    }catch(error){
+
+        console.error(error);
+
+        message.textContent =
+            "Erreur : " + (error.message || "Opération impossible.");
+
+    }finally{
+
+        bouton.disabled = false;
+
+        bouton.textContent =
+            document.getElementById("articleId").value
+            ? "Enregistrer les modifications"
+            : "Publier l'article";
+    }
+
+});
+
+
+// MODIFIER UN ARTICLE
+
+function modifierArticle(a){
+
+    document.getElementById("articleId").value = a.id;
+
+    document.getElementById("titre").value =
+        a.title || "";
+
+    document.getElementById("contenu").value =
+        a.content || "";
+
+    anciennePhoto = a.image_url || null;
+
+    removeImage.checked = false;
+
+    if(anciennePhoto){
+
+        currentImagePreview.src = anciennePhoto;
+
+        currentImage.style.display = "block";
+
+    }else{
+
+        currentImage.style.display = "none";
+    }
+
+    previewContainer.style.display = "none";
+
+    imageFile.value = "";
+
+    document.getElementById("formTitle").textContent =
+        "✏️ Modifier un article";
+
+    document.getElementById("saveBtn").textContent =
+        "Enregistrer les modifications";
+
+    document.getElementById("cancelBtn").style.display =
+        "inline-block";
+
+    message.textContent = "";
+
+    window.scrollTo({
+        top:0,
+        behavior:"smooth"
+    });
+
+}
+
+
+// ANNULER UNE MODIFICATION
+
+function annulerModification(effacerMessage = true){
+
+    form.reset();
+
+    document.getElementById("articleId").value = "";
+
+    document.getElementById("formTitle").textContent =
+        "📝 Publier un nouvel article";
+
+    document.getElementById("saveBtn").textContent =
+        "Publier l'article";
+
+    document.getElementById("cancelBtn").style.display =
+        "none";
+
+    currentImage.style.display = "none";
+
+    previewContainer.style.display = "none";
+
+    anciennePhoto = null;
+
+    if(previewURL){
+
+        URL.revokeObjectURL(previewURL);
+
+        previewURL = null;
+    }
+
+    if(effacerMessage){
+
+        message.textContent = "";
+    }
+}
+
+
+// SUPPRIMER UN ARTICLE
+
+async function supprimerArticle(id){
+
+    if(!confirm("Voulez-vous vraiment supprimer cet article ?")){
+
+        return;
+    }
+
+    const {data:article,error:erreurLecture} = await client
+        .from("articles")
+        .select("image_url")
+        .eq("id",id)
+        .single();
+
+    if(erreurLecture){
+
+        alert("Impossible de récupérer l'article : " + erreurLecture.message);
+
+        return;
+    }
+
+    const {error} = await client
+        .from("articles")
+        .delete()
+        .eq("id",id);
+
+    if(error){
+
+        alert("Erreur : " + error.message);
+
+        return;
+    }
+
+    if(article && article.image_url){
+
+        await supprimerAnciennePhoto(article.image_url);
+    }
+
+    alert("Article supprimé avec succès !");
+
+    await chargerArticles();
+}
+
+
+// INITIALISATION
+
+(async()=>{
+
+    const autorise = await verifierAdmin();
+
+    if(autorise){
+
+        await chargerArticles();
+    }
+
+})();
+
+</script></body>
+</html>

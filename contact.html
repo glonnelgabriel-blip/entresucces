@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact | ENTRESUCCES</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f5f7fa;
+  color: #17243b;
+  line-height: 1.6;
+}
+
+header {
+  background: #101d35;
+  color: white;
+  text-align: center;
+  padding: 22px;
+}
+
+header h1 {
+  color: #e8b84b;
+}
+
+nav {
+  background: #172844;
+  padding: 15px;
+  text-align: center;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  margin: 0 9px;
+  font-size: 14px;
+}
+
+nav a:hover {
+  color: #e8b84b;
+}
+
+.hero {
+  background: linear-gradient(135deg, #101d35, #263e62);
+  color: white;
+  text-align: center;
+  padding: 65px 20px;
+}
+
+.hero h2 {
+  color: #e8b84b;
+  font-size: 34px;
+  margin-bottom: 12px;
+}
+
+.container {
+  width: 90%;
+  max-width: 1000px;
+  margin: 40px auto;
+}
+
+.intro {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 22px;
+}
+
+.contact-card {
+  background: white;
+  padding: 30px;
+  text-align: center;
+  border-radius: 12px;
+  border-bottom: 4px solid #e8b84b;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+}
+
+.contact-card h3 {
+  color: #172844;
+  margin-bottom: 12px;
+}
+
+.contact-card p {
+  margin-bottom: 15px;
+}
+
+.button {
+  display: inline-block;
+  background: #e8b84b;
+  color: #101d35;
+  padding: 12px 20px;
+  border-radius: 7px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.contact-form {
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  margin-top: 40px;
+}
+
+.contact-form h2 {
+  text-align: center;
+  margin-bottom: 25px;
+  color: #172844;
+}
+
+.contact-form input,
+.contact-form textarea,
+.contact-form select {
+  width: 100%;
+  padding: 13px;
+  margin-bottom: 15px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  font-size: 15px;
+  font-family: Arial, sans-serif;
+}
+
+.contact-form textarea {
+  min-height: 130px;
+  resize: vertical;
+}
+
+.contact-form button {
+  width: 100%;
+  background: #172844;
+  color: white;
+  padding: 14px;
+  border: none;
+  border-radius: 7px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.contact-form button:hover {
+  background: #e8b84b;
+  color: #101d35;
+}
+
+.notice {
+  background: #fff1cc;
+  color: #76520b;
+  padding: 15px;
+  border-radius: 8px;
+  margin-top: 15px;
+  font-size: 13px;
+}
+
+footer {
+  background: #101d35;
+  color: white;
+  text-align: center;
+  padding: 25px;
+  margin-top: 40px;
+}
+
+footer span {
+  color: #e8b84b;
+}
+
+@media(max-width: 600px) {
+  .hero h2 {
+    font-size: 27px;
+  }
+
+  nav a {
+    display: inline-block;
+    margin: 5px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>ENTRESUCCES</h1>
+  <p>Grandir ensemble avant d'entreprendre.</p>
+</header>
+
+<nav>
+  <a href="index.html">Accueil</a>
+  <a href="communaute.html">Communauté</a>
+  <a href="formations.html">Formations</a>
+  <a href="evenements.html">Événements</a>
+</nav>
+
+<section class="hero">
+  <h2>Contactez-nous</h2>
+  <p>
+    Une question, une suggestion ou une proposition de collaboration ?
+    Nous sommes heureux de vous écouter.
+  </p>
+</section>
+
+<main class="container">
+
+  <section class="intro">
+    <h2>Restons en contact !</h2>
+    <p>Nous sommes disponibles pour échanger avec vous.</p>
+  </section>
+
+  <section class="contact-grid">
+
+    <article class="contact-card">
+      <h3>📧 Adresse e-mail</h3>
+      <p>entresucces@gmail.com</p>
+      <a class="button"
+         href="mailto:entresucces@gmail.com">
+        Envoyer un e-mail
+      </a>
+    </article>
+
+    <article class="contact-card">
+      <h3>📱 WhatsApp</h3>
+      <p>+243 975 700 080</p>
+      <a class="button"
+         href="https://wa.me/243975700080"
+         target="_blank">
+        Nous écrire sur WhatsApp
+      </a>
+    </article>
+
+  </section>
+
+  <section class="contact-form">
+    <h2>Envoyez-nous un message</h2>
+
+    <form id="contactForm">
+
+      <input type="text"
+             id="name"
+             placeholder="Votre nom complet"
+             required>
+
+      <input type="email"
+             id="email"
+             placeholder="Votre adresse e-mail"
+             required>
+
+      <select id="subject" required>
+        <option value="">Choisir le sujet</option>
+        <option>Demande d'information</option>
+        <option>Entrepreneuriat</option>
+        <option>Formation</option>
+        <option>Collaboration</option>
+        <option>Suggestion</option>
+        <option>Autre</option>
+      </select>
+
+      <textarea id="message"
+                placeholder="Écrivez votre message ici..."
+                required></textarea>
+
+      <button type="submit">
+        Envoyer mon message
+      </button>
+
+    </form>
+
+    <div class="notice">
+      Pour le moment, le formulaire prépare un message
+      dans votre application e-mail. L'envoi automatique
+      sera configuré ultérieurement.
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <h3>ENTRESUCCES</h3>
+  <p>Grandir ensemble avant d'entreprendre.</p>
+  <p>© 2026 <span>ENTRESUCCES</span> - Tous droits réservés.</p>
+</footer>
+
+<script>
+document.getElementById("contactForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  const name = document.getElementById("name").value;
+  const email = document.getElementById("email").value;
+  const subject = document.getElementById("subject").value;
+  const message = document.getElementById("message").value;
+
+  const body =
+    "Nom : " + name + "%0D%0A" +
+    "E-mail : " + email + "%0D%0A%0D%0A" +
+    "Message : " + message;
+
+  const mailto =
+    "mailto:entresucces@gmail.com?subject=" +
+    encodeURIComponent(subject) +
+    "&body=" + body;
+
+  window.location.href = mailto;
+});
+</script>
+
+</body>
+</html>
